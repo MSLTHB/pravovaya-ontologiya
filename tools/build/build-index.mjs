@@ -1,129 +1,298 @@
-// Сборка главной страницы платформы, sitemap и robots.
+// Сборка сайта: главная, каталог ситуаций, «как это работает», «открытая база», «о проекте»,
+// а также sitemap.xml и robots.txt. Страницы узлов собирает build-node.mjs — на той же оболочке.
 //   node tools/build/build-index.mjs
-// Главная собирается из данных узлов: статус аудита, категория, что человек получает.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadYaml } from './yaml.mjs';
+import { page, crumbs, nodeCard, SITE, REPO, esc } from './site-shell.mjs';
 
 const ROOT = process.cwd();
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const SITE = process.env.SITE_URL ?? 'https://mslthb.github.io/pravovaya-ontologiya';
-
 const nodesDir = join(ROOT, 'ontology/nodes');
-const files = readdirSync(nodesDir).filter((f) => f.endsWith('.yaml'));
 const nodes = [];
-for (const f of files) {
-  const node = await loadYaml(readFileSync(join(nodesDir, f), 'utf8'));
-  nodes.push(node);
+for (const f of readdirSync(nodesDir).filter((x) => x.endsWith('.yaml'))) {
+  nodes.push(await loadYaml(readFileSync(join(nodesDir, f), 'utf8')));
 }
-nodes.sort((a, b) => (a.category === b.category ? a.title.localeCompare(b.title) : a.category.localeCompare(b.category)));
+nodes.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
 
 const byCategory = new Map();
 for (const n of nodes) {
   if (!byCategory.has(n.category)) byCategory.set(n.category, []);
   byCategory.get(n.category).push(n);
 }
+const totalNorms = nodes.reduce((s, n) => s + (n.legal_basis ?? []).length, 0);
+const audited = nodes.filter((n) => n.audit?.status === 'approved').length;
+const today = new Date().toISOString().slice(0, 10);
 
-const card = (n) => {
-  const audited = n.audit?.status === 'approved';
-  const badge = audited
-    ? '<span class="badge ok">аудит пройден</span>'
-    : '<span class="badge warn">ждёт аудита</span>';
-  return `      <a class="card" href="./${esc(n.id)}/index.html">
-        <div class="title">${esc(n.title)}</div>
-        <div class="situation">${esc(n.situation)}</div>
-        <div class="meta">${badge}<span class="norm">норм: ${(n.legal_basis ?? []).length}</span></div>
-      </a>`;
+const out = (path, html) => {
+  const dir = join(ROOT, 'build', path);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'index.html'), html, 'utf8');
+  process.stdout.write(`  ${path || '/'} — ${html.length} символов\n`);
 };
 
-const sections = [...byCategory.entries()]
-  .map(([cat, list]) => `    <section>
-      <h2>${esc(cat)}</h2>
-      <div class="grid">
-${list.map(card).join('\n')}
-      </div>
-    </section>`)
-  .join('\n');
+// ---------- главная ----------
+const chips = nodes.slice(0, 8).map((n) => `      <a class="chip" href="/${n.id}/">${esc(n.title)}</a>`).join('\n');
 
-const totalNorms = nodes.reduce((s, n) => s + (n.legal_basis ?? []).length, 0);
-
-const html = `<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Онтологическая платформа — правовые алгоритмы и готовые документы</title>
-<meta name="description" content="Бесплатные пошаговые алгоритмы действий по закону и готовые документы. Каждое утверждение со ссылкой на первоисточник. Данные не покидают ваш браузер.">
-<style>
-  :root{--bg:#f4f6f8;--panel:#fff;--ink:#12181f;--muted:#5b6673;--line:#dbe1e8;--accent:#1a4f9c;--accent-soft:#e8eef8;--ok:#1c7a4b;--ok-soft:#e6f4ec;--warn:#8a5a00;--warn-soft:#fdf3e0}
-  @media (prefers-color-scheme:dark){:root{--bg:#0f1419;--panel:#161d25;--ink:#e8edf2;--muted:#9aa7b4;--line:#2a3542;--accent:#6aa2ee;--accent-soft:#1b2836;--ok:#5fd79b;--ok-soft:#12291f;--warn:#e2b464;--warn-soft:#2a2314}}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-  .wrap{max-width:1040px;margin:0 auto;padding:0 20px 70px}
-  header{padding:54px 0 26px;border-bottom:1px solid var(--line)}
-  h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:10px 0 10px;letter-spacing:-.02em}
-  h2{font-size:20px;margin:0 0 12px}
-  .kicker{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
-  .lead{font-size:18px;color:var(--muted);max-width:70ch}
-  section{padding:28px 0;border-bottom:1px solid var(--line)}
-  .grid{display:grid;gap:14px}
-  @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
-  .card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;transition:.15s}
-  .card:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-  .card .title{font-weight:700;font-size:17px;margin-bottom:6px}
-  .card .situation{color:var(--muted);font-size:14.5px}
-  .card .meta{margin-top:10px;display:flex;gap:8px;align-items:center}
-  .badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
-  .badge.ok{background:var(--ok-soft);color:var(--ok)}
-  .badge.warn{background:var(--warn-soft);color:var(--warn)}
-  .norm{font-size:12.5px;color:var(--muted)}
-  .stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:18px;color:var(--muted);font-size:14.5px}
-  .stats b{color:var(--ink)}
-  footer{padding:26px 0;color:var(--muted);font-size:13.5px}
-  .principles{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:15px}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header>
-  <div class="kicker">Открытая база правовых алгоритмов</div>
-  <h1>Ситуация → порядок действий → готовый документ</h1>
-  <p class="lead">Каждый узел — одна жизненная ситуация: что сделать, в какой срок и что подать.
-  Никаких «полезных статей»: только проверенный алгоритм, дословные нормы со ссылками и документ,
-  который формируется прямо в браузере.</p>
-  <div class="stats">
-    <div>узлов: <b>${nodes.length}</b></div>
-    <div>дословных норм: <b>${totalNorms}</b></div>
-    <div>проверено по первоисточникам: <b>${nodes.filter((n) => n.status !== 'draft').length} из ${nodes.length}</b></div>
+const home = page({
+  title: 'Правопонятно — порядок действий по закону и готовый документ',
+  description:
+    'Что делать в типовой правовой ситуации: пошаговый порядок, срок по закону и готовый документ. Каждое утверждение со ссылкой на норму, документ формируется в браузере. Бесплатно.',
+  active: 'home',
+  canonical: `${SITE}/`,
+  body: `  <div class="hero">
+    <div class="kicker">Бесплатно · без регистрации · данные не покидают ваш браузер</div>
+    <h1>Найдите свою ситуацию — получите порядок действий и готовый документ</h1>
+    <p class="lead">Мы не пишем «полезные статьи». Мы описываем типовые ситуации как алгоритм:
+    что сделать по шагам, в какой срок и что подать. Каждое утверждение — дословная норма со ссылкой
+    на первоисточник, а документ собирается прямо в браузере.</p>
+    <form class="search" action="/situacii/" method="get">
+      <input type="search" name="q" placeholder="Что у вас случилось? Например: пришёл судебный приказ" aria-label="Поиск ситуации">
+      <button type="submit">Найти ситуацию</button>
+    </form>
+    <div class="chips">
+${chips}
+    </div>
   </div>
-  <ul class="principles">
-    <li>Модель не пишет юридический текст: шаблон утверждён и версионируется, программа только подставляет данные.</li>
-    <li>Персональные данные не отправляются на сервер — документ формируется на вашем устройстве.</li>
-    <li>Срок считается по производственному календарю, а не «на глазок».</li>
-  </ul>
-</header>
 
-${sections}
+  <section>
+    <h2>Ситуации, которые уже разобраны</h2>
+    <div class="grid g2">
+${nodes.map((n) => nodeCard(n)).join('\n')}
+    </div>
+    <p class="hint">Это пилот: разобраны ${nodes.length} ситуации. Всего в базе будет несколько сотен —
+    от долгов и приставов до ЖКХ, работы и потребительских споров. <a href="/situacii/">Каталог ситуаций →</a></p>
+  </section>
 
-<footer>
-  Это не юридическая услуга: сервис автоматизирует оформление документов по открытому закону
-  и утверждённым шаблонам и не отвечает за исход дела. Узлы без пройденного аудита помечены отдельно.
-  <br>Собрано ${new Date().toISOString().slice(0, 10)} · репозиторий: <a href="https://github.com/MSLTHB/pravovaya-ontologiya">github.com/MSLTHB/pravovaya-ontologiya</a>
-</footer>
-</div>
-</body>
-</html>
-`;
+  <section>
+    <h2>Как это работает</h2>
+    <div class="steps">
+      <div class="step"><div><b>Находите свою ситуацию</b>Не «тема про долги», а конкретный случай: например, «пришёл судебный приказ, я не согласен». Каждая ситуация — отдельная страница с алгоритмом.</div></div>
+      <div class="step"><div><b>Смотрите порядок и срок</b>Что делать по шагам, куда подавать и сколько времени есть. Срок считается по закону и по официальному производственному календарю — а не «примерно».</div></div>
+      <div class="step"><div><b>Формируете документ</b>Заполняете поля — документ собирается в браузере и печатается. Ни одна буква не уходит на сервер, регистрация не нужна.</div></div>
+    </div>
+  </section>
 
-mkdirSync(join(ROOT, 'build'), { recursive: true });
-writeFileSync(join(ROOT, 'build/index.html'), html, 'utf8');
+  <section>
+    <h2>Почему этому можно доверять</h2>
+    <div class="grid g2">
+      <div class="card"><div class="title">Дословные нормы со ссылками</div><div class="situation">Вместо пересказа «по закону положено» — цитата статьи с ссылкой на источник, датой сверки и сохранённой копией текста. Сейчас проверено ${totalNorms} норм.</div></div>
+      <div class="card"><div class="title">Независимый аудит</div><div class="situation">Каждый узел проверяет отдельный аудитор: сверяет цитаты с первоисточником, ищет ошибки в сроках и пограничные случаи. Узлы без аудита помечены и закрыты от поиска. Пройдено: ${audited} из ${nodes.length}.</div></div>
+      <div class="card"><div class="title">Срок, а не «на глазок»</div><div class="situation">Считаем по правилам ГПК РФ и по официальному производственному календарю: выходные и праздники не «съедают» срок незаметно для вас.</div></div>
+      <div class="card"><div class="title">Ваши данные остаются у вас</div><div class="situation">Формы обрабатываются в браузере: мы физически не получаем ни ФИО, ни адрес, ни сумму долга. Поэтому платформа и не является оператором персональных данных.</div></div>
+    </div>
+  </section>
 
+  <section>
+    <h2>Частые вопросы</h2>
+    <details><summary>Это бесплатно?</summary><p>Да. Все инструменты бесплатны и без регистрации. Проект живёт на партнёрские ссылки: если ситуация сложная, мы предлагаем проверить её у юриста — такие ссылки помечены как реклама. Подробнее — <a href="/o-proekte/">о проекте</a>.</p></details>
+    <details><summary>Вы юристы?</summary><p>Нет. Мы не оказываем юридических услуг и не представляем интересы в суде. Мы автоматизируем оформление документов по открытому закону и утверждённым шаблонам. Юридический текст пишет не нейросеть, а юрист — один раз, до публикации.</p></details>
+    <details><summary>Можно ли доверять документу, который сформировала программа?</summary><p>Документ собирается из утверждённого шаблона со ссылками на нормы. Ничего не «дописывается» на ходу, каждый шаблон проходит независимый аудит, а история его правок открыта в <a href="${REPO}" rel="noopener">репозитории</a>.</p></details>
+    <details><summary>Куда уходят мои данные?</summary><p>Никуда. Документ формируется в вашем браузере: можно отключить интернет и продолжить — генератор продолжит работать. Мы не собираем данные и не ставим формы на сервер.</p></details>
+    <details><summary>Что если моей ситуации здесь нет?</summary><p>Напишите в <a href="${REPO}/issues" rel="noopener">issues репозитория</a> — очередь ситуаций формируется по запросам. Пока можно посмотреть <a href="/situacii/">каталог</a>: возможно, ваша ситуация называется иначе.</p></details>
+  </section>`,
+});
+out('', home);
+
+// ---------- каталог ----------
+const catalogBody = `  ${crumbs([{ href: '/', label: 'Главная' }, { label: 'Все ситуации' }])}
+  <div class="hero">
+    <h1>Все ситуации</h1>
+    <p class="lead">Каждая строка — отдельная ситуация со своим порядком действий, сроком и документом.</p>
+    <form class="search" role="search" onsubmit="return false">
+      <input type="search" id="q" placeholder="Фильтр по словам: приказ, приставы, страховка…" aria-label="Фильтр ситуаций">
+    </form>
+    <p class="hint" id="count"></p>
+  </div>
+${[...byCategory.entries()]
+  .map(
+    ([cat, list]) => `  <section class="cat" id="${cat
+      .toLowerCase()
+      .replace(/[^a-zа-яё0-9]+/gi, '-')
+      .replace(/^-|-$/g, '')}">
+    <h2>${esc(cat)}</h2>
+    <div class="grid g2">
+${list.map((n) => nodeCard(n)).join('\n')}
+    </div>
+  </section>`,
+  )
+  .join('\n')}
+  <script>
+  (function(){
+    var q = document.getElementById('q');
+    var cards = [].slice.call(document.querySelectorAll('.cat a.card'));
+    var sections = [].slice.call(document.querySelectorAll('section.cat'));
+    var count = document.getElementById('count');
+    var params = new URLSearchParams(location.search);
+    if (params.get('q')) q.value = params.get('q');
+    function apply(){
+      var term = q.value.trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function(c){
+        var hit = !term || c.textContent.toLowerCase().indexOf(term) >= 0;
+        c.style.display = hit ? '' : 'none';
+        if (hit) shown++;
+      });
+      sections.forEach(function(s){
+        var visible = [].slice.call(s.querySelectorAll('a.card')).some(function(c){ return c.style.display !== 'none'; });
+        s.style.display = visible ? '' : 'none';
+      });
+      count.textContent = term ? ('Найдено ситуаций: ' + shown) : ('Всего ситуаций: ' + cards.length);
+    }
+    q.addEventListener('input', apply);
+    apply();
+  })();
+  </script>`;
+out('situacii', page({
+  title: 'Все ситуации — каталог правовых алгоритмов',
+  description: 'Каталог разобранных жизненных ситуаций: порядок действий, сроки по закону и готовые документы. Бесплатно, без регистрации.',
+  active: 'catalog',
+  canonical: `${SITE}/situacii/`,
+  body: catalogBody,
+}));
+
+// ---------- как это работает ----------
+out('kak-eto-rabotaet', page({
+  title: 'Как это работает — порядок, срок и документ',
+  description: 'Из чего состоит каждая ситуация: дословные нормы, пошаговый порядок, расчёт срока по производственному календарю и документ, который формируется в браузере.',
+  active: 'how',
+  canonical: `${SITE}/kak-eto-rabotaet/`,
+  body: `  ${crumbs([{ href: '/', label: 'Главная' }, { label: 'Как это работает' }])}
+  <div class="hero">
+    <h1>Как это работает</h1>
+    <p class="lead">Одна ситуация — один законный алгоритм. Ниже — из чего он состоит и чего в нём нет.</p>
+  </div>
+  <section>
+    <h2>Четыре части каждой ситуации</h2>
+    <div class="steps">
+      <div class="step"><div><b>Правовое основание</b>Дословные цитаты норм: статья, часть, пункт, редакция, дата сверки и ссылка на источник. Рядом — официальная публикация документа. Пересказов «своими словами» здесь нет.</div></div>
+      <div class="step"><div><b>Что понадобится</b>Список данных и документов, без которых шаг невозможен: номер приказа, дата получения, реквизиты взыскателя.</div></div>
+      <div class="step"><div><b>Порядок и срок</b>Шаги по порядку: что подать, куда, каким способом. Срок считается по правилам ГПК РФ и по официальному производственному календарю — с учётом выходных и праздничных дней.</div></div>
+      <div class="step"><div><b>Документ</b>Утверждённый шаблон с полями. Документ собирается в вашем браузере и печатается: данные никуда не отправляются, регистрация не нужна.</div></div>
+    </div>
+  </section>
+  <section>
+    <h2>Что мы делаем и чего не делаем</h2>
+    <div class="grid g2">
+      <div class="card"><div class="title">Делаем</div><div class="situation">Показываем законный порядок действий, считаем сроки, формируем документы по утверждённым шаблонам и объясняем каждый шаг простым языком рядом с нормой.</div></div>
+      <div class="card"><div class="title">Не делаем</div><div class="situation">Не консультируем по конкретному делу, не представляем в суде, не обещаем результат, не собираем персональные данные, не публикуем узлы без независимого аудита.</div></div>
+    </div>
+  </section>
+  <section>
+    <h2>Почему срок считается по-другому, чем «в интернете»</h2>
+    <p>Например, по возражениям на судебный приказ в интернете часто пишут «10 календарных дней». Это неточность:
+    часть третья статьи 107 ГПК РФ прямо говорит, что в сроки, исчисляемые днями, <b>нерабочие дни не включаются</b>,
+    а отсчёт идёт со следующего дня после получения приказа. Поэтому наш калькулятор считает рабочие дни и учитывает
+    официальный производственный календарь.</p>
+    <p class="hint">Если календарь не покрывает период, страница честно пометит расчёт как предварительный.</p>
+  </section>
+  <section>
+    <h2>Частые вопросы</h2>
+    <details><summary>Нужно ли регистрироваться?</summary><p>Нет. Ни регистрации, ни email, ни телефона.</p></details>
+    <details><summary>Документ точно примут?</summary><p>Шаблон составлен так, чтобы его приняла канцелярия, и проверен аудитором. Но каждый случай индивидуален: если ситуация сложная, документ стоит показать юристу.</p></details>
+    <details><summary>Почему у некоторых страниц стоит пометка «ждёт аудита»?</summary><p>Пока узел не прошёл независимую проверку, он закрыт от индексации поисковиками: мы не хотим, чтобы непроверенный правовой текст попадал в выдачу.</p></details>
+  </section>`,
+}));
+
+// ---------- открытая база ----------
+out('otkrytaya-baza', page({
+  title: 'Открытая база шаблонов и проверок',
+  description: 'База правовых алгоритмов и шаблонов открыта: история правок, дословные цитаты, автоматическая проверка ссылок и отчёты независимого аудита.',
+  active: 'about',
+  canonical: `${SITE}/otkrytaya-baza/`,
+  body: `  ${crumbs([{ href: '/', label: 'Главная' }, { label: 'Открытая база' }])}
+  <div class="hero">
+    <h1>Открытая база шаблонов и проверок</h1>
+    <p class="lead">Дипломов у нас нет — вместо них проверяемость. Всё, что мы публикуем, лежит в открытом
+    репозитории: шаблоны, цитаты норм, копии источников и отчёты аудита.</p>
+  </div>
+  <section id="verify">
+    <h2>Как проверяются нормы</h2>
+    <div class="steps">
+      <div class="step"><div><b>Цитата берётся из источника</b>Текст нормы сохраняется как артефакт: файл с адресом, датой загрузки и хешем текста. Цитата в узле должна совпадать с ним дословно.</div></div>
+      <div class="step"><div><b>Автоматическая проверка</b>Инструмент заново скачивает источник и ищет цитату в тексте. Частичное совпадение, усечённая цитата или многоточие считаются провалом — их нельзя выдать за проверенную норму.</div></div>
+      <div class="step"><div><b>Независимый аудитор</b>Отдельный проверяющий сверяет нормы по своим источникам, проверяет сроки, шаблон документа и пограничные случаи. Его вердикт и замечания публикуются в отчёте.</div></div>
+      <div class="step"><div><b>Проверка перед публикацией</b>Сборка сайта останавливается, если цитата перестала совпадать с источником или изменился хеш артефакта.</div></div>
+    </div>
+  </section>
+  <section>
+    <h2>Что именно открыто</h2>
+    <ul>
+      <li><b>Шаблоны документов</b> — текст, поля и подстановки, история правок видна в коммитах.</li>
+      <li><b>Узлы ситуаций</b> — данные: нормы с цитатами, шаги, сроки, ветки на соседние ситуации.</li>
+      <li><b>Копии источников</b> — сохранённый текст нормы и его хеш на дату сверки.</li>
+      <li><b>Отчёты аудита</b> — включая отклонённые ревизии и список исправленных ошибок.</li>
+      <li><b>Код</b> — генератор страниц, расчёт сроков, проверка цитат, календарь.</li>
+    </ul>
+    <p>Репозиторий: <a href="${REPO}" rel="noopener">${REPO}</a>. Лицензии: код — MIT, данные и шаблоны — CC BY 4.0.</p>
+  </section>
+  <section>
+    <h2>Как предложить исправление</h2>
+    <p>Если вы нашли ошибку в норме, сроке или формулировке документа — откройте issue в репозитории.
+    Полезно приложить: ссылку на норму, номер и дату приказа (без персональных данных) и что именно
+    произошло. Каждое замечание проходит ту же проверку, что и наши собственные правки.</p>
+  </section>`,
+}));
+
+// ---------- о проекте ----------
+out('o-proekte', page({
+  title: 'О проекте: принципы, заработок и ограничения',
+  description: 'Что это за проект, как он зарабатывает, почему не является юридической услугой, что делает с персональными данными и в чём его ограничения.',
+  active: 'about',
+  canonical: `${SITE}/o-proekte/`,
+  body: `  ${crumbs([{ href: '/', label: 'Главная' }, { label: 'О проекте' }])}
+  <div class="hero">
+    <h1>О проекте</h1>
+    <p class="lead">Правопонятно — открытая база типовых правовых ситуаций с готовыми документами.
+    Черновик превращается в понятный порядок действий: закон один для всех, а понимают его по-разному.</p>
+  </div>
+  <section>
+    <h2>Принципы</h2>
+    <ol>
+      <li><b>Правило вместо статей.</b> Ситуация описывается как алгоритм: что сделать, в какой срок, что подать.</li>
+      <li><b>Юридический текст пишет человек, а не нейросеть.</b> Шаблон утверждается один раз и версионируется; программа только подставляет данные.</li>
+      <li><b>У каждого утверждения есть источник.</b> Цитата, ссылка, дата сверки и сохранённая копия текста.</li>
+      <li><b>Данные остаются у вас.</b> Всё считается в браузере — на сервер ничего не отправляется.</li>
+      <li><b>Чужие ошибки не копируем.</b> Структуру и удобство берём у лучших, юридические тексты — только из первоисточников.</li>
+    </ol>
+  </section>
+  <section id="data">
+    <h2>Что мы делаем с персональными данными</h2>
+    <p>Ничего: мы их не получаем. Все поля формы обрабатываются в браузере, документ печатается средствами
+    браузера. Нет отправки на сервер — нет и оператора персональных данных. Проверить просто: отключите интернет
+    и нажмите «Сформировать документ» — всё продолжит работать.</p>
+  </section>
+  <section>
+    <h2>Как проект зарабатывает</h2>
+    <p>Все инструменты бесплатны. Когда ситуация выходит за рамки типового шаблона, мы предлагаем проверить её
+    у юриста — это партнёрская ссылка, помеченная как реклама. Никаких продаж ваших данных, платных подписок
+    и «срочных» услуг: нам важно, чтобы инструменту доверяли.</p>
+  </section>
+  <section id="disclaimer">
+    <h2>Чего проект не делает</h2>
+    <ul>
+      <li>Это не юридическая услуга и не консультация: мы не оцениваем вашу конкретную ситуацию.</li>
+      <li>Мы не представляем интересы в суде и не гарантируем исход дела.</li>
+      <li>Мы не публикуем узлы, не прошедшие независимый аудит, — такие страницы закрыты от поиска.</li>
+    </ul>
+    <p>Если ситуация сложная (арестованы счета, спорная сумма, спор о праве), документ стоит показать юристу
+    до подачи — на странице такой ситуации есть соответствующий блок.</p>
+  </section>
+  <section>
+    <h2>Статус и связи</h2>
+    <p>Проект в стадии пилота: разобрано ${nodes.length} ситуации, ${totalNorms} норм, аудит пройден у ${audited}.
+    Обновлено ${today}. Репозиторий и обратная связь: <a href="${REPO}" rel="noopener">${REPO}</a>.</p>
+  </section>`,
+}));
+
+// ---------- sitemap и robots ----------
 const urls = [
   { loc: `${SITE}/`, prio: '1.0' },
-  // В sitemap попадают только узлы, прошедшие независимый аудит: остальные закрыты noindex.
-  ...nodes
-    .filter((n) => n.audit?.status === 'approved')
-    .map((n) => ({ loc: `${SITE}/${n.id}/`, prio: '0.8' })),
+  { loc: `${SITE}/situacii/`, prio: '0.9' },
+  { loc: `${SITE}/kak-eto-rabotaet/`, prio: '0.6' },
+  { loc: `${SITE}/otkrytaya-baza/`, prio: '0.5' },
+  { loc: `${SITE}/o-proekte/`, prio: '0.5' },
+  // Узлы попадают в sitemap только после пройденного аудита: остальные закрыты noindex.
+  ...nodes.filter((n) => n.audit?.status === 'approved').map((n) => ({ loc: `${SITE}/${n.id}/`, prio: '0.8' })),
 ];
 writeFileSync(
   join(ROOT, 'build/sitemap.xml'),
@@ -132,11 +301,5 @@ writeFileSync(
     `\n</urlset>\n`,
   'utf8',
 );
-writeFileSync(
-  join(ROOT, 'build/robots.txt'),
-  `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`,
-  'utf8',
-);
-
-process.stdout.write(`главная: ${nodes.length} узлов, ${totalNorms} норм → build/index.html\n`);
-process.stdout.write(`sitemap.xml и robots.txt собраны (домен для ссылок: ${SITE})\n`);
+writeFileSync(join(ROOT, 'build/robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`, 'utf8');
+process.stdout.write(`сайт собран: ${nodes.length} узлов, ${totalNorms} норм, страниц в sitemap ${urls.length}\n`);

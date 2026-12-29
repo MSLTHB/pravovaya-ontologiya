@@ -1,10 +1,10 @@
-// Сборка статической страницы узла из данных онтологии.
+// Сборка страницы узла из данных онтологии — на общей оболочке сайта (меню, крошки, подвал).
 //   node tools/build/build-node.mjs [ontology/nodes/<id>.yaml ...]
-// Срок считается по рабочим дням (ч. 3 ст. 107 ГПК РФ) с учётом официального производственного
-// календаря из ontology/calendar/ru-nonworking.json.
+// Без аргументов собирает все узлы из ontology/nodes.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadYaml } from './yaml.mjs';
+import { page, crumbs, related, SITE } from './site-shell.mjs';
 
 const ROOT = process.cwd();
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -48,7 +48,7 @@ function renderLegal(node) {
         l.cross_check_url ? `сверено также: ${link(l.cross_check_url, host(l.cross_check_url))}` : '',
         l.official_url ? `карточка документа: ${link(l.official_url, host(l.official_url))}` : '',
       ].filter(Boolean).join(' · ');
-      return `      <div class="card">
+      return `      <div class="legal-card">
         <h4>${legalHeading(l)}</h4>
         ${l.edition ? `<div class="muted">${esc(l.edition)}</div>` : ''}
         <blockquote>${esc(l.quote)}</blockquote>
@@ -63,24 +63,20 @@ function renderProcedural(node) {
   const list = node.procedural_sources ?? [];
   if (!list.length) return '';
   const items = list
-    .map((p) => `      <div class="card"><div>${esc(p.claim)}</div>
+    .map((p) => `      <div class="legal-card"><div>${esc(p.claim)}</div>
         <div class="src"><a href="${esc(p.url)}" rel="nofollow noopener" target="_blank">${esc(new URL(p.url).hostname)}</a> · сверено ${esc(p.checked_at)}</div></div>`)
     .join('\n');
   return `  <h3>Официальные разъяснения порядка подачи</h3>\n${items}`;
 }
 
-function build(node, templateText, calendar) {
+function build(node, templateText, calendar, allNodes) {
   const doc = node.documents[0];
   const body = templateBody(templateText);
   const deadline = node.deadlines[0];
   const days = Number((deadline.term.match(/(\d+)/) ?? [])[1] ?? 10);
-  // От какого поля считается срок: у узла может быть свой «старт» (например, дата прекращения
-  // обстоятельств при восстановлении срока). Если не задан — работает логика «получен / не получен».
   const startField = deadline.start_field ?? '';
   // Как считать дни: рабочими (по умолчанию, ч. 3 ст. 107 ГПК РФ) или календарными.
-  // Для сроков, где закон не связывает течение с рабочими днями, безопаснее календарный расчёт.
   const countMode = deadline.count === 'calendar' ? 'calendar' : 'working';
-  // Ходатайство о восстановлении живёт в шаблоне только там, где это предусмотрено.
   const hasPropuskBlock = body.includes('{{propusk_block}}');
   const hasNePoluchen = (node.field_defs ?? []).some((f) => f.id === 'ne_poluchen');
   const audited = node.audit?.status === 'approved';
@@ -97,136 +93,79 @@ function build(node, templateText, calendar) {
     .join('\n');
   const fields = (node.field_defs ?? []).map(fieldLabel).join('\n');
 
-  return `<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-${audited ? '' : '<!-- узел не прошёл независимый аудит: закрыт от индексации, чтобы недостоверное не попадало в поиск -->\n<meta name="robots" content="noindex, nofollow">\n'}<title>${esc(node.title)} — порядок действий, срок и готовый документ</title>
-<meta name="description" content="${esc(node.situation)} Пошаговый порядок, расчёт срока по закону и готовый документ. Бесплатно, без регистрации, данные не покидают ваш браузер.">
-<style>
-  :root{--bg:#f4f6f8;--panel:#fff;--ink:#12181f;--muted:#5b6673;--line:#dbe1e8;--accent:#1a4f9c;--accent-soft:#e8eef8;--ok:#1c7a4b;--ok-soft:#e6f4ec;--warn:#8a5a00;--warn-soft:#fdf3e0;--stop:#a3231f;--stop-soft:#fbeceb}
-  @media (prefers-color-scheme:dark){:root{--bg:#0f1419;--panel:#161d25;--ink:#e8edf2;--muted:#9aa7b4;--line:#2a3542;--accent:#6aa2ee;--accent-soft:#1b2836;--ok:#5fd79b;--ok-soft:#12291f;--warn:#e2b464;--warn-soft:#2a2314;--stop:#f08a85;--stop-soft:#2b1a1a}}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-  .wrap{max-width:1020px;margin:0 auto;padding:0 20px 70px}
-  header{padding:44px 0 22px;border-bottom:1px solid var(--line)}
-  h1{font-size:clamp(26px,3.6vw,38px);line-height:1.15;margin:10px 0 8px;letter-spacing:-.02em}
-  h2{font-size:22px;margin:0 0 10px}
-  h3{font-size:17px;margin:22px 0 8px}
-  section{padding:30px 0;border-bottom:1px solid var(--line)}
-  .kicker{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
-  .lead{font-size:18px;color:var(--muted);max-width:70ch}
-  .muted{color:var(--muted);font-size:14px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
-  .card h4{margin:0 0 6px;font-size:16px}
-  blockquote{margin:10px 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:15px}
-  .src{font-size:13px;color:var(--muted);margin-top:8px}
-  ol,ul{padding-left:22px}
-  li{margin:8px 0}
-  .badge{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;margin-right:6px}
-  .badge.warn{background:var(--warn-soft);color:var(--warn)}
-  .badge.ok{background:var(--ok-soft);color:var(--ok)}
-  .grid{display:grid;gap:16px}
-  @media(min-width:820px){.g2{grid-template-columns:minmax(300px,1fr) minmax(320px,1.1fr)}}
-  form{display:grid;gap:12px}
-  label{display:grid;gap:5px;font-size:14px;font-weight:600}
-  label.check{grid-template-columns:auto 1fr;align-items:center;gap:8px}
-  label.check small{grid-column:2}
-  label small{font-weight:400;color:var(--muted);font-size:12.5px}
-  input,textarea{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:15px inherit;width:100%}
-  button{padding:11px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
-  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-  button:disabled{opacity:.5;cursor:default}
-  .doc{background:#fff;color:#111;border:1px solid var(--line);border-radius:10px;padding:26px;font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.5;white-space:pre-wrap}
-  .privacy{background:var(--ok-soft);color:var(--ok);border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600}
-  .cta{border:1px dashed var(--line);border-radius:10px;padding:14px;background:var(--panel)}
-  .cta .label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-  footer{padding:26px 0;color:var(--muted);font-size:13.5px}
-  @media print{
-    header,footer,form,.cta,.privacy,.term-card,.badge-row,.branches,.steps-sec,.legal-sec,.check-sec,#doc-sec > h2{display:none!important}
-    body{background:#fff;color:#000}
-    section{border:0;padding:0}
-    #doc-sec{padding:0}
-    .grid{display:block}
-    .doc{border:0;padding:0;font-size:12.5pt;line-height:1.45}
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-<header>
-  <div class="kicker">${esc(node.category)}</div>
-  <h1>${esc(node.title)}</h1>
-  <p class="lead">${esc(node.situation)}</p>
-  <p class="badge-row">
-    <span class="badge ${audited ? 'ok' : 'warn'}">${audited ? 'аудит пройден' : 'ревизия 3 · ждёт повторного аудита'}</span>
-    <span class="badge ${node.status === 'verified' ? 'ok' : 'warn'}">правовая основа сверена ${esc(node.legal_basis[0]?.checked_at ?? '')}</span>
-  </p>
-</header>
+  const bodyHtml = `  ${crumbs([
+    { href: '/', label: 'Главная' },
+    { href: '/situacii/', label: 'Все ситуации' },
+    { label: node.title },
+  ])}
+  <div class="hero">
+    <div class="kicker">${esc(node.category)}</div>
+    <h1>${esc(node.title)}</h1>
+    <p class="lead">${esc(node.situation)}</p>
+    <p class="badge-row">
+      <span class="badge ${audited ? 'ok' : 'warn'}">${audited ? 'аудит пройден' : 'ждёт аудита'}</span>
+      <span class="badge ${node.status === 'verified' ? 'ok' : 'warn'}">правовая основа сверена ${esc(node.legal_basis[0]?.checked_at ?? '')}</span>
+      <span class="badge info">норм: ${(node.legal_basis ?? []).length}</span>
+    </p>
+  </div>
 
-<section class="check-sec">
-  <h2>Что понадобится</h2>
-  <ul>
+  <section class="check-sec">
+    <h2>Что понадобится</h2>
+    <ul>
 ${checklist}
-  </ul>
-</section>
+    </ul>
+  </section>
 
-<section class="legal-sec">
-  <h2>Правовое основание</h2>
-  <p class="muted">Каждое утверждение — дословная цитата с указанием источника и даты сверки. Мы не пересказываем закон по памяти.</p>
+  <section class="legal-sec">
+    <h2>Правовое основание</h2>
+    <p class="muted">Каждое утверждение — дословная цитата с указанием источника и даты сверки. Мы не пересказываем закон по памяти.</p>
 ${renderLegal(node)}
 ${renderProcedural(node)}
-</section>
+  </section>
 
-<section class="steps-sec">
-  <h2>Порядок действий</h2>
-  <ol>
+  <section class="steps-sec">
+    <h2>Порядок действий</h2>
+    <ol>
 ${steps}
-  </ol>
-  <div class="card">
-    <h4>Срок: ${esc(deadline.term)}</h4>
-    <div>Начало отсчёта: ${esc(deadline.from)}</div>
-    <div class="muted" style="margin-top:6px">Если срок пропущен: ${esc(deadline.miss_consequence)}</div>
-    <div class="muted" style="margin-top:6px">Срок считается по производственному календарю (нерабочие дни не включаются).</div>
-  </div>
-</section>
+    </ol>
+    <div class="legal-card">
+      <h4>Срок: ${esc(deadline.term)}</h4>
+      <div>Начало отсчёта: ${esc(deadline.from)}</div>
+      <div class="muted" style="margin-top:6px">Если срок пропущен: ${esc(deadline.miss_consequence)}</div>
+      <div class="muted" style="margin-top:6px">Срок считается по производственному календарю (${coveredYears.join(', ')}).</div>
+    </div>
+  </section>
 
-<section class="branches">
-  <h2>Если ситуация не подходит</h2>
-  <ul>
+  <section class="branches">
+    <h2>Если ситуация не подходит</h2>
+    <ul>
 ${branches}
-  </ul>
-</section>
+    </ul>
+  </section>
 
-<section id="doc-sec">
-  <h2>${esc(doc.title)}</h2>
-  <div class="privacy">Документ формируется прямо в браузере: ни одна буква не отправляется на сервер, платформа физически не получает ваши данные.</div>
-  <div class="grid g2" style="margin-top:16px">
-    <form id="f" autocomplete="off">
+  <section id="doc-sec">
+    <h2>${esc(doc.title)}</h2>
+    <div class="privacy">Документ формируется прямо в браузере: ни одна буква не отправляется на сервер, платформа физически не получает ваши данные. Можно отключить интернет и продолжить.</div>
+    <div class="grid g2" style="margin-top:16px">
+      <form id="f" class="docform" autocomplete="off">
 ${fields}
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button type="submit">Сформировать документ</button>
-        <button type="button" class="ghost" id="print" disabled>Печать / PDF</button>
-      </div>
-    </form>
-    <div>
-      <div class="doc" id="doc">Заполните поля — документ появится здесь.</div>
-      <div class="card term-card" style="margin-top:12px"><h4>Срок по вашим данным</h4><div id="term" class="muted">Укажите дату получения приказа (или отметьте, что он не получен).</div></div>
-      <div class="cta" style="margin-top:12px">
-        <div class="label">Реклама · здесь будет партнёрская ссылка</div>
-        <div class="muted" style="margin-top:6px">${esc(node.cpa_trigger?.offer ?? '')}. Показывается только после готового документа и только как предложение проверить сложный случай.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="submit">Сформировать документ</button>
+          <button type="button" class="ghost" id="print" disabled>Печать / PDF</button>
+        </div>
+      </form>
+      <div>
+        <div class="doc" id="doc">Заполните поля — документ появится здесь.</div>
+        <div class="legal-card term-card" style="margin-top:12px"><h4>Срок по вашим данным</h4><div id="term" class="muted">Укажите дату получения приказа (или отметьте, что он не получен).</div></div>
+        <div class="cta" style="margin-top:12px">
+          <div class="label">Реклама · здесь будет партнёрская ссылка</div>
+          <div class="muted" style="margin-top:6px">${esc(node.cpa_trigger?.offer ?? '')}. Показывается только после готового документа и только как предложение проверить сложный случай.</div>
+        </div>
       </div>
     </div>
-  </div>
-</section>
-
-<footer>
-  Это не юридическая услуга и не юридическая консультация: сервис автоматизирует оформление документа
-  по открытому закону и утверждённому шаблону и не отвечает за исход дела.
-  <br>Шаблон: <code>${esc(doc.template)}</code> · узел: <code>${esc(node.id)}</code> · производственный календарь: ${coveredYears.join(', ')} · собран ${new Date().toISOString().slice(0, 10)}
-</footer>
-</div>
+    <p class="hint">Шаблон: <code>${esc(doc.template)}</code> · узел: <code>${esc(node.id)}</code> · это не юридическая услуга.</p>
+  </section>
+${related(allNodes, node.id)}
 <script>
 (function(){
   var TEMPLATE = ${JSON.stringify(body)};
@@ -268,7 +207,8 @@ ${fields}
   function deadlineFor(start){ return COUNT_MODE === 'calendar' ? addDays(start, DAYS) : addWorkdays(start, DAYS); }
   function remainingFor(start,last,today){
     if (COUNT_MODE === 'calendar'){
-      var c=0,d=new Date((today>start?today:start).getFullYear(),(today>start?today:start).getMonth(),(today>start?today:start).getDate());
+      var base = today>start?today:start;
+      var c=0,d=new Date(base.getFullYear(),base.getMonth(),base.getDate());
       while(d<=last){ if(ymd(d)!==ymd(start)) c++; d.setDate(d.getDate()+1); }
       return c;
     }
@@ -346,8 +286,6 @@ ${fields}
         (info.remaining === 1 ? ' — сегодня последний день.' : '.');
     }
     if (!info.covered){
-      // Календарь непригоден (пуст или не покрывает период): помечаем сам расчёт, а не только вердикт,
-      // иначе дата выводится уверенно, хотя может быть неверной.
       head = head.replace('Последний день подачи по вашим данным:', 'Предварительно — последний день подачи по вашим данным:') +
         '<div style="color:var(--warn)">Производственный календарь не покрывает часть периода (' + CAL_YEARS.join(', ') + ') или не загружен: срок может быть позже. Сверьте по официальному производственному календарю.</div>';
     }
@@ -393,10 +331,22 @@ ${fields}
 
   printBtn.addEventListener('click', function(){ if (built) window.print(); });
 })();
-</script>
-</body>
-</html>
-`;
+</script>`;
+
+  const html = page({
+    title: `${node.title} — порядок действий, срок и готовый документ`,
+    description: `${node.situation} Пошаговый порядок, расчёт срока по закону и готовый документ. Бесплатно, без регистрации, данные не покидают ваш браузер.`,
+    canonical: `${SITE}/${node.id}/`,
+    body: bodyHtml,
+  });
+  // Узел без пройденного аудита закрыт от индексации — недостоверный правовой текст не должен
+  // попадать в поиск. Чтобы не менять оболочку, добавляем мета-тег к готовой странице.
+  return audited
+    ? html
+    : html.replace(
+        '</title>',
+        '</title>\n<!-- узел не прошёл независимый аудит: закрыт от индексации -->\n<meta name="robots" content="noindex, nofollow">',
+      );
 }
 
 const args = process.argv.slice(2);
@@ -408,6 +358,12 @@ const calPath = join(ROOT, 'ontology/calendar/ru-nonworking.json');
 const calendar = existsSync(calPath) ? JSON.parse(readFileSync(calPath, 'utf8')) : { dates: [] };
 if (!calendar.dates?.length) process.stdout.write('ВНИМАНИЕ: производственный календарь не найден — расчёт срока будет предварительным\n');
 
+// Все узлы нужны для блока «Другие ситуации» на каждой странице.
+const allNodes = [];
+for (const f of readdirSync(join(ROOT, 'ontology/nodes')).filter((x) => x.endsWith('.yaml'))) {
+  allNodes.push(await loadYaml(readFileSync(join(ROOT, 'ontology/nodes', f), 'utf8')));
+}
+
 let built = 0;
 for (const file of files) {
   const abs = join(ROOT, file);
@@ -417,11 +373,11 @@ for (const file of files) {
   }
   const node = await loadYaml(readFileSync(abs, 'utf8'));
   const templateText = readFileSync(join(ROOT, node.documents[0].template), 'utf8');
-  const html = build(node, templateText, calendar);
+  const html = build(node, templateText, calendar, allNodes);
   const outDir = join(ROOT, 'build', node.id);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'index.html'), html, 'utf8');
-  process.stdout.write(`${node.id}: ${html.length} символов, норм ${node.legal_basis.length}, полей ${node.field_defs.length}, нерабочих дат в календаре ${(calendar.dates ?? []).length}\n`);
+  process.stdout.write(`${node.id}: ${html.length} символов, норм ${node.legal_basis.length}, полей ${node.field_defs.length}\n`);
   built++;
 }
 process.stdout.write(`собрано узлов: ${built}\n`);

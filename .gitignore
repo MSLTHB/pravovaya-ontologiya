@@ -19,3 +19,13 @@ ontology/audit/refetch3*/
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Доступы, ключи и пароли не попадают в репозиторий никогда
+Доступы*/
+*Доступы*/
+*Ключ*.txt
+*ПАРОЛЬ*.txt
+*пароль*.txt
+*.pem
+*.key
+id_rsa*
