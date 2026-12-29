@@ -1,0 +1,14 @@
+{
+  "name": "pravovaya-ontologiya",
+  "private": true,
+  "description": "Открытая база проверенных правовых алгоритмов и генераторов документов для граждан РФ",
+  "scripts": {
+    "build": "node tools/build/build-node.mjs && node tools/build/build-index.mjs",
+    "verify": "node tools/legal/verify-node.mjs",
+    "verify:offline": "node tools/legal/verify-node.mjs --offline --quiet",
+    "calendar": "node tools/legal/parse-calendar.mjs 2026 2027"
+  },
+  "devDependencies": {
+    "yaml": "^2.5.0"
+  }
+}

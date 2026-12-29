@@ -124,6 +124,7 @@
           "term": { "type": "string", "description": "Например, «10 дней»." },
           "from": { "type": "string", "description": "С какого момента считается." },
           "start_field": { "type": "string", "description": "id поля формы, от которого считается срок (по умолчанию — дата получения приказа)." },
+          "count": { "enum": ["working", "calendar"], "description": "Как считать дни: по рабочим (ч. 3 ст. 107 ГПК РФ) или календарным. Календарный расчёт даёт более ранний срок — безопаснее." },
           "miss_consequence": { "type": "string" },
           "branch": { "type": ["string", "null"], "description": "Узел, куда идти при пропуске срока." }
         }

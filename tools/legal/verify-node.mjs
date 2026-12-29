@@ -83,6 +83,9 @@ if (hashIdx >= 0) {
 }
 const fileArgs = args.filter((a) => !a.startsWith('--'));
 const files = fileArgs.length ? fileArgs : ['ontology/nodes/sudebnyj-prikaz-otmena.yaml'];
+// Офлайн-режим: проверяем только сохранённые артефакты и их хеши (для CI, где внешние сайты
+// недоступны). Онлайн-проверка нужна для вычитки правовой точности и запускается локально.
+const OFFLINE = args.includes('--offline');
 
 const lines = [`# Проверка ссылок и цитат · ${new Date().toISOString().slice(0, 19)}`, ''];
 let failures = 0;
@@ -102,10 +105,12 @@ for (const file of files) {
   for (const basis of node.legal_basis ?? []) {
     const label = `${basis.act} ${basis.part ? `ст. ${basis.article} ч. ${basis.part}` : `ст./п. ${basis.article}`}`;
     checks++;
-    const sources = [
-      ['основной', basis.source_url],
-      ['перекрёстный', basis.cross_check_url],
-    ].filter(([, u]) => !!u);
+    const sources = OFFLINE
+      ? []
+      : [
+          ['основной', basis.source_url],
+          ['перекрёстный', basis.cross_check_url],
+        ].filter(([, u]) => !!u);
 
     const results = [];
     for (const [kind, url] of sources) {
@@ -129,7 +134,7 @@ for (const file of files) {
 
     // Официальная публикация: проверяем доступность (текст статьи порталы отдают не всегда).
     let official = null;
-    if (basis.official_url) {
+    if (basis.official_url && !OFFLINE) {
       try {
         const { status } = await get(basis.official_url, { timeout: 25000 });
         official = { url: basis.official_url, http: status };
@@ -138,7 +143,7 @@ for (const file of files) {
       }
     }
 
-    const primary = results.find((r) => r.kind === 'основной');
+    const primary = results.find((r) => r.kind === 'основной') ?? results.find((r) => r.kind === 'артефакт');
     const ok = primary?.status === 'ok';
     // Никаких поблажек: частичное совпадение и усечённая цитата — это провал проверки.
     if (!ok) failures++;
@@ -170,7 +175,7 @@ for (const file of files) {
     lines.push(`- редакция по данным узла: ${basis.edition ?? 'не указана'} · сверено: ${basis.checked_at ?? '—'}`, '');
   }
 
-  for (const p of node.procedural_sources ?? []) {
+  for (const p of OFFLINE ? [] : node.procedural_sources ?? []) {
     checks++;
     try {
       const { status, body } = await get(p.url, { timeout: 30000 });

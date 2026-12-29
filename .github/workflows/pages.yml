@@ -1,0 +1,65 @@
+name: build-and-deploy
+
+# Сборка статических страниц из онтологии и публикация на GitHub Pages.
+# Перед сборкой выполняется офлайн-проверка: каждая цитата должна дословно совпадать
+# с сохранённым артефактом источника, а хеш артефакта — сойтись. Онлайн-сверка с живыми
+# источниками запускается локально (tools/legal/verify-node.mjs) и в CI не гейтит публикацию.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Установить разбор YAML
+        run: npm install yaml@2 --no-audit --no-fund
+
+      - name: Проверить цитаты по сохранённым источникам (офлайн)
+        run: node tools/legal/verify-node.mjs --offline --quiet
+
+      - name: Собрать страницы узлов и главную
+        env:
+          SITE_URL: https://mslthb.github.io/pravovaya-ontologiya
+        run: |
+          node tools/build/build-node.mjs
+          node tools/build/build-index.mjs
+
+      - name: Проверить, что в сборке нет внешних ресурсов
+        run: |
+          if grep -rIl -E '<script[^>]+src="https?://|<link[^>]+href="https?://[^"]+\.css' build/ ; then
+            echo "Найдены внешние ресурсы — страницы должны быть автономными"
+            exit 1
+          fi
+          echo "Внешних ресурсов нет"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
