@@ -1,4 +1,4 @@
-# Проверка ссылок и цитат · 2026-12-29T20:09:24
+# Проверка ссылок и цитат · 2026-12-29T20:36:18
 
 ## Узел ispolnitelskij-sbor-vozvrat — Возврат исполнительского сбора после отмены судебного приказа
 
@@ -134,7 +134,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
@@ -152,7 +152,7 @@
 - основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/f966e13a0ea402aa2aebad113436d52ecfefa22b/
 - перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-vii/statia-439/
 - артефакт: дословное совпадение · ontology/sources/gpk-439-consultant.md
-- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- официальная публикация: HTTP ошибка: The operation was aborted due to timeout · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
 - хеш артефакта: совпадает · ontology/sources/gpk-439-consultant.md
 - редакция по данным узла: (часть третья в ред. Федерального закона от 02.10.2007 N 225-ФЗ) · сверено: 2026-12-29
 
@@ -161,25 +161,25 @@
 - основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/fd3336defa264ba3f3adb30a5f7d9b21017a6ca2/
 - перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-ii/podrazdel-i/glava-11/statia-129/
 - артефакт: дословное совпадение · ontology/sources/gpk-129-consultant.md
-- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- официальная публикация: HTTP ошибка: The operation was aborted due to timeout · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
 - хеш артефакта: совпадает · ontology/sources/gpk-129-consultant.md
 - редакция по данным узла: в ред. Федерального закона от 26.10.2024 N 356-ФЗ · сверено: 2026-12-29
 
-### Определение СК по гражданским делам ВС РФ от 07.02.2023 № 16-КГ22-39-К4 — ПОДТВЕРЖДЕНА
+### Определение СК по гражданским делам ВС РФ от 07.02.2023 № 16-КГ22-39-К4 — срок для заявления о повороте не установлен — ПОДТВЕРЖДЕНА
 
 - основной: дословное совпадение · https://legalacts.ru/sud/opredelenie-sudebnoi-kollegii-po-grazhdanskim-delam-verkhovnogo-suda-rossiiskoi-federatsii-ot-07022023-n-16-kg22-39-k4/
 - артефакт: дословное совпадение · ontology/sources/vs-16-kg22-39-k4-legalacts.md
 - хеш артефакта: совпадает · ontology/sources/vs-16-kg22-39-k4-legalacts.md
 - редакция по данным узла: дело № 16-КГ22-39-К4 · сверено: 2026-12-29
 
-### Определение СК по гражданским делам ВС РФ от 07.02.2023 № 16-КГ22-39-К4 — ПОДТВЕРЖДЕНА
+### Определение СК по гражданским делам ВС РФ от 07.02.2023 № 16-КГ22-39-К4 — общий срок исковой давности 3 года — ПОДТВЕРЖДЕНА
 
 - основной: дословное совпадение · https://legalacts.ru/sud/opredelenie-sudebnoi-kollegii-po-grazhdanskim-delam-verkhovnogo-suda-rossiiskoi-federatsii-ot-07022023-n-16-kg22-39-k4/
 - артефакт: дословное совпадение · ontology/sources/vs-16-kg22-39-k4-legalacts.md
 - хеш артефакта: совпадает · ontology/sources/vs-16-kg22-39-k4-legalacts.md
 - редакция по данным узла: дело № 16-КГ22-39-К4 · сверено: 2026-12-29
 
-### Определение СК по гражданским делам ВС РФ от 07.02.2023 № 16-КГ22-39-К4 — ПОДТВЕРЖДЕНА
+### Определение СК по гражданским делам ВС РФ от 07.02.2023 № 16-КГ22-39-К4 — суд обязан оценить довод о пропуске срока — ПОДТВЕРЖДЕНА
 
 - основной: дословное совпадение · https://legalacts.ru/sud/opredelenie-sudebnoi-kollegii-po-grazhdanskim-delam-verkhovnogo-suda-rossiiskoi-federatsii-ot-07022023-n-16-kg22-39-k4/
 - артефакт: дословное совпадение · ontology/sources/vs-16-kg22-39-k4-legalacts.md
@@ -243,7 +243,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
@@ -310,7 +310,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 

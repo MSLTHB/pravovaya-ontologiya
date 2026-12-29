@@ -77,11 +77,13 @@ const result = await page.evalJs(`(() => {
   set('hranenie', '${iso(longAgo)}');
   set('prichina', '');
   set('prilozheniya', '');
+  set('summa', '58400,50');
   submit();
   out.docNoReason = document.getElementById('doc').textContent;
   out.termNoReason = document.getElementById('term').textContent;
 
   out.resources = performance.getEntriesByType('resource').map((r) => r.name);
+  out.metrika = !!document.querySelector('script[src*="mc.yandex.ru/metrika/tag.js"], script[src*="mc.yandex.com/metrika/tag.js"]');
   out.legalQuotes = [...document.querySelectorAll('blockquote')].length;
   out.sourceLinks = [...document.querySelectorAll('.src a')].map((a) => a.href);
   out.css = document.querySelector('style')?.textContent ?? '';
@@ -123,11 +125,12 @@ const checks = [
   ['ходатайство опирается на п. 33 и содержит причину', docNr.includes('пункт 33') && docNr.includes('не проживал по адресу')],
   ['к ходатайству приложены документы', docNr.includes('отчёт об отслеживании письма')],
   ['в сценарии «не получен» срок истёк', /Срок истёк/.test(result.termNotReceived ?? '')],
-  ['сумма словами не превращается в число', !/0 руб/.test(docBad) && /___/.test(docBad)],
+  ['сумма словами не превращается в число', /не сформирован/.test(docBad) && !/0 руб/.test(docBad)],
   ['при пропуске срока без причины документ не формируется', /не сформирован/.test(result.docNoReason ?? '')],
   ['и просит заполнить причину и приложения', /причину и приложения|Какие документы/.test(result.termNoReason ?? '')],
   ['поле даты хранения блокируется, пока не отмечено «не получен»', result.hranenieDisabled === true],
-  ['внешних ресурсов нет', (result.resources ?? []).length === 0],
+  ['внешних ресурсов нет, кроме счётчика Метрики', (result.resources ?? []).filter((u) => !/^https:\/\/(mc\.yandex\.ru|mc\.yandex\.com)\//.test(u)).length === 0],
+  ['счётчик Яндекс.Метрики подключён', result.metrika === true],
   ['правовых цитат на странице не меньше 13', (result.legalQuotes ?? 0) >= 13],
   ['есть ссылка на официальную публикацию pravo.gov.ru', (result.sourceLinks ?? []).some((u) => u.includes('pravo.gov.ru'))],
   ['есть ссылка на официальную публикацию Верховного Суда', (result.sourceLinks ?? []).some((u) => u.includes('vsrf.ru'))],

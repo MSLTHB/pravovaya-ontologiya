@@ -12,6 +12,8 @@ const paths = process.argv.length > 3
       '/sudebnyj-prikaz-otmena/',
       '/sudebnyj-prikaz-vosstanovlenie-sroka/',
       '/povorot-ispolneniya-i-vozvrat/',
+      '/zhaloba-na-sudebnogo-pristava/',
+      '/ispolnitelskij-sbor-vozvrat/',
       '/favicon.ico',
       '/favicon.svg',
       '/apple-touch-icon.png',

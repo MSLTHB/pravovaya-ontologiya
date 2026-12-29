@@ -19,6 +19,22 @@ function resolveSiteUrl() {
 
 export const SITE = resolveSiteUrl();
 export const REPO = 'https://github.com/MSLTHB/pravovaya-ontologiya';
+export const METRIKA_ID = '116326037';
+
+// Счётчик Яндекс.Метрики: обезличенная статистика посещений. Вебвизор, карта скроллинга и
+// аналитика форм отключены в настройках счётчика; содержимое полей форм в Метрику не попадает.
+const METRIKA = `<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=${METRIKA_ID}', 'ym');
+    ym(${METRIKA_ID}, 'init', {ssr:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/${METRIKA_ID}" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->`;
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -111,6 +127,7 @@ export const SITE_CSS = `
   footer.site-foot a{display:block;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:6px}
   footer.site-foot a:hover{color:var(--accent)}
   footer.site-foot .fine{max-width:1040px;margin:0 auto;padding:0 20px 26px;color:var(--muted);font-size:13px}
+  footer.site-foot .fine a{display:inline;font-size:inherit;margin:0}
   @media print{
     .site-head,footer.site-foot,form.docform,.cta,.privacy,.term-card,.badge-row,.branches,.steps-sec,.legal-sec,.check-sec,#doc-sec > h2,.crumbs,.related{display:none!important}
     body{background:#fff;color:#000}
@@ -179,15 +196,18 @@ ${body}
     <div>
       <h4>Важное</h4>
       <a href="/o-proekte/#disclaimer">Это не юридическая услуга</a>
-      <a href="/o-proekte/#data">Мы не собираем ваши данные</a>
+      <a href="/o-proekte/#data">Данные и статистика</a>
       <a href="/otkrytaya-baza/#verify">Как мы проверяем нормы</a>
     </div>
   </div>
   <div class="fine">
-    Документы формируются в вашем браузере и никуда не отправляются. Сервис автоматизирует оформление
-    документов по открытому закону и утверждённым шаблонам и не отвечает за исход дела.
+    Документы формируются в вашем браузере: данные форм никуда не отправляются. Для обезличенной статистики
+    посещений используется Яндекс.Метрика (cookie; Вебвизор и аналитика форм отключены) —
+    <a href="/o-proekte/#data">подробнее</a>. Сервис автоматизирует оформление документов по открытому
+    закону и утверждённым шаблонам и не отвечает за исход дела.
   </div>
 </footer>
+${METRIKA}
 </body>
 </html>
 `;
