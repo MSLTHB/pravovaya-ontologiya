@@ -1,0 +1,70 @@
+# Profile-level overrides: disable non‑Yahoo US dataplanes to avoid duplicate service registration
+- id: dsh-trading-us-dataplane-alpaca
+  disabled: true
+- id: dsh-trading-us-dataplane-fmp
+  disabled: true
+- id: dsh-trading-us-dataplane-finnhub
+  disabled: true
+- id: dsh-trading-us-dataplane-polygon
+  disabled: true
+- id: dsh-trading-us-dataplane-ibkr
+  disabled: true
+- id: ui-settings-account
+  name: "@deepseek-ai/dsh-client-ui-settings-account"
+  config:
+    version: 1
+    step: done
+    purpose: null
+    process: standard
+    completion: skipped
+    usage: compact
+    developerTools: false
+- id: ui-chat
+  name: "@deepseek-ai/dsh-client-ui-chat"
+  config:
+    transcriptView: standard
+    performanceUsage: compact
+- id: ui-settings
+  name: "@deepseek-ai/dsh-client-ui-settings"
+  config:
+    enabled: false
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      aitunnel:
+        displayName: AITunnel
+        apiKeyEnv: AITUNNEL_API_KEY
+        api: openai-completions
+        baseURL: https://api.aitunnel.ru/v1/
+        models:
+          - id: deepseek-v4.1-flash
+            name: deepseek-v4.1-flash
+            input:
+              - text
+              - image
+          - id: claude-opus-5
+            name: claude-opus-5
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: aitunnel
+    model: deepseek-v4.1-flash
+- id: agent-preset-registry
+  name: "@deepseek-ai/dsh-agent-preset-registry"
+  config:
+    default: master
+    selectedDefault: cordis
+- id: agent-team
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: ui-agent-team
+  disabled: true
+- id: speech-to-text
+  name: "@deepseek-ai/dsh-experimental-speech-to-text"
+  config:
+    autoOrder:
+      - deepseek-asr
+      - sensevoice-local
+    defaultProvider: sensevoice-local

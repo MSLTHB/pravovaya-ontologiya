@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.local/schema.json",
+  "title": "Узел онтологии правовой самопомощи",
+  "description": "Одна жизненная ситуация, для которой есть законный алгоритм и готовый документ. Узел публикуется только после независимого аудита.",
+  "type": "object",
+  "required": ["id", "title", "category", "status", "situation", "legal_basis", "steps", "deadlines", "documents", "audit"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Слаг узла, он же имя файла." },
+    "title": { "type": "string", "description": "Название по-человечески." },
+    "category": { "type": "string", "description": "Раздел платформы, например «Исполнительное производство»." },
+    "status": {
+      "enum": ["draft", "verified", "audited", "published", "deprecated"],
+      "description": "draft — черновик; verified — ссылки сверены с источником; audited — прошёл независимый аудит; published — на сайте."
+    },
+    "situation": { "type": "string", "description": "Одно предложение: что случилось у человека." },
+    "audience": { "type": "string" },
+    "queries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["query"],
+        "additionalProperties": false,
+        "properties": {
+          "query": { "type": "string" },
+          "demand_score": { "type": "number", "description": "Прокси спроса из подсказок поисковиков, не частотность Wordstat." },
+          "source": { "type": "string" }
+        }
+      }
+    },
+    "legal_basis": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["act", "article", "quote", "source_url", "checked_at"],
+        "additionalProperties": false,
+        "properties": {
+          "act": { "type": "string", "description": "Например, «ГПК РФ»." },
+          "article": { "type": "string" },
+          "part": { "type": ["string", "null"], "description": "null, если статья не делится на части." },
+          "edition": { "type": "string", "description": "Редакция, в которой сверено." },
+          "quote": { "type": "string", "description": "Дословная цитата из источника." },
+          "claim": { "type": "string", "description": "Что из цитаты следует для пользователя." },
+          "source_url": { "type": "string" },
+          "cross_check_url": { "type": "string" },
+          "source_artifact": { "type": "string", "description": "Путь к сохранённой копии источника." },
+          "source_sha256": { "type": "string" },
+          "checked_at": { "type": "string" },
+          "verified": { "type": "boolean" }
+        }
+      }
+    },
+    "input_checklist": { "type": "array", "items": { "type": "string" }, "description": "Что нужно от человека." },
+    "field_defs": {
+      "type": "array",
+      "description": "Описание полей формы: как поле называется, какого типа, что подсказать.",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "type": { "enum": ["text", "date", "money", "textarea"] },
+          "placeholder": { "type": "string" },
+          "hint": { "type": "string" },
+          "required": { "type": "boolean" }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["order", "action"],
+        "additionalProperties": false,
+        "properties": {
+          "order": { "type": "integer", "minimum": 1 },
+          "action": { "type": "string" },
+          "how": { "type": "string", "description": "Куда и каким способом подавать." }
+        }
+      }
+    },
+    "deadlines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["what", "term", "from", "miss_consequence"],
+        "additionalProperties": false,
+        "properties": {
+          "what": { "type": "string" },
+          "term": { "type": "string", "description": "Например, «10 дней»." },
+          "from": { "type": "string", "description": "С какого момента считается." },
+          "miss_consequence": { "type": "string" },
+          "branch": { "type": ["string", "null"], "description": "Узел, куда идти при пропуске срока." }
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "template"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "template": { "type": "string", "description": "Путь к утверждённому шаблону; модель его не переписывает." },
+          "fields": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "branches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["when", "to"],
+        "additionalProperties": false,
+        "properties": {
+          "when": { "type": "string" },
+          "to": { "type": "string", "description": "id соседнего узла." }
+        }
+      }
+    },
+    "cpa_trigger": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "when": { "type": "string" },
+        "offer": { "type": "string" },
+        "label_required": { "type": "boolean", "description": "Партнёрская ссылка обязана быть помечена как реклама." }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["pending", "approved", "rejected"] },
+        "reviewer": { "type": ["string", "null"] },
+        "checked_at": { "type": ["string", "null"] },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

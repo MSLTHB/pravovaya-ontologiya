@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Онтологическая платформа — каркас v0.1</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --panel:#ffffff; --ink:#12181f; --muted:#5b6673; --line:#dbe1e8;
+    --accent:#1a4f9c; --accent-soft:#e8eef8; --ok:#1c7a4b; --ok-soft:#e6f4ec;
+    --warn:#8a5a00; --warn-soft:#fdf3e0; --stop:#a3231f; --stop-soft:#fbeceb;
+    --data:#7a3fa3; --data-soft:#f2eaf9;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1419; --panel:#161d25; --ink:#e8edf2; --muted:#9aa7b4; --line:#2a3542;
+      --accent:#6aa2ee; --accent-soft:#1b2836; --ok:#5fd79b; --ok-soft:#12291f;
+      --warn:#e2b464; --warn-soft:#2a2314; --stop:#f08a85; --stop-soft:#2b1a1a;
+      --data:#c39aec; --data-soft:#231a2e;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+  header{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(28px,4vw,44px);line-height:1.15;margin:12px 0 10px;letter-spacing:-.02em}
+  .lead{font-size:19px;color:var(--muted);max-width:70ch}
+  h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+  h3{font-size:18px;margin:26px 0 10px}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  .secnum{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.1em}
+  .note{color:var(--muted);font-size:15px;max-width:78ch}
+  .grid{display:grid;gap:14px}
+  @media(min-width:760px){ .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} }
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .card h4{margin:0 0 8px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin:0 6px 6px 0}
+  .tag.data{background:var(--data-soft);color:var(--data)}
+  .tag.trust{background:var(--ok-soft);color:var(--ok)}
+  .tag.prod{background:var(--accent-soft);color:var(--accent)}
+  .tag.warn{background:var(--warn-soft);color:var(--warn)}
+  .tag.stop{background:var(--stop-soft);color:var(--stop)}
+  /* слои */
+  .layer{display:flex;gap:14px;align-items:flex-start;background:var(--panel);
+    border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+  .layer .n{font-weight:800;color:var(--accent);min-width:26px}
+  .layer .t{font-weight:700}
+  .layer .d{color:var(--muted);font-size:14.5px}
+  /* узел */
+  .node{display:grid;gap:12px}
+  .field{display:grid;grid-template-columns:190px 1fr;gap:12px;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:.15s}
+  .field:hover{border-color:var(--accent)}
+  .field.active{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .field .k{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13.5px;color:var(--data);font-weight:700}
+  .field .v{font-size:14.5px}
+  .field .v b{font-weight:700}
+  .field .v span{color:var(--muted)}
+  pre{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;
+    overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink)}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13.5px;background:var(--accent-soft);padding:1px 5px;border-radius:5px}
+  /* конвейер */
+  .flow{display:grid;gap:10px}
+  .step{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .step .av{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-weight:800;flex:none;font-size:14px}
+  .step.audit .av{background:var(--ok)}
+  .step .t{font-weight:700}
+  .step .d{color:var(--muted);font-size:14.5px}
+  .arrow{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.2em}
+  /* формы */
+  form{display:grid;gap:12px}
+  label{display:grid;gap:5px;font-size:14px;font-weight:600}
+  label small{font-weight:400;color:var(--muted);font-size:12.5px}
+  input,select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);
+    color:var(--ink);font:15px inherit}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  button{padding:11px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;
+    font-size:15px;cursor:pointer}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .privacy{background:var(--ok-soft);color:var(--ok);border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600}
+  .danger{background:var(--stop-soft);color:var(--stop);border-radius:8px;padding:10px 14px;font-size:14px}
+  .doc{background:#fff;color:#111;border:1px solid var(--line);border-radius:10px;padding:26px;
+    font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.5;white-space:pre-wrap}
+  .doc .h{text-align:right;margin-bottom:18px}
+  .doc .title{text-align:center;font-weight:700;margin:18px 0}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--accent-soft);font-weight:700}
+  footer{padding:34px 0;color:var(--muted);font-size:14px}
+  .sticky{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:5}
+  .nav{display:flex;gap:16px;overflow:auto;padding:11px 0;font-size:14px}
+  .nav a{color:var(--muted);text-decoration:none;white-space:nowrap;font-weight:600}
+  .nav a:hover{color:var(--accent)}
+  @media print{
+    body{background:#fff;color:#000}
+    header,.sticky,section:not(#demo),footer,.no-print{display:none!important}
+    .doc{border:0;padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="sticky"><div class="wrap"><nav class="nav">
+  <a href="#idea">Идея</a><a href="#layers">Слои</a><a href="#node">Что такое узел</a>
+  <a href="#example">Пример узла</a><a href="#demo">Демо-конструктор</a>
+  <a href="#pipeline">Конвейер</a><a href="#scale">Масштаб</a><a href="#next">Что дальше</a>
+</nav></div></div>
+
+<div class="wrap">
+<header>
+  <div class="kicker">Каркас · версия 0.1 · 29.12.2026</div>
+  <h1>Онтологическая платформа правовой самопомощи</h1>
+  <p class="lead">Не статьи, а инструменты: человек описывает свою ситуацию, получает проверенный
+  по закону алгоритм действий и готовый документ. Бесплатно, без регистрации, без передачи
+  персональных данных.</p>
+  <div style="margin-top:18px">
+    <span class="tag trust">Правило вместо статей</span>
+    <span class="tag prod">Документ генерируется в браузере</span>
+    <span class="tag data">Открытая база шаблонов</span>
+    <span class="tag warn">Черновик: требует юридической сверки</span>
+  </div>
+</header>
+
+<section id="idea">
+  <div class="secnum">01 · ИДЕЯ В ОДНОМ АБЗАЦЕ</div>
+  <h2>Что именно мы строим</h2>
+  <p class="note">Правовая помощь сегодня устроена так: человек не знает своих прав, идёт к юристу
+  и платит за документ, текст которого лежит в открытом законе. Мы убираем посредника там, где
+  ситуация типовая: <b>описываем ситуацию как правило</b> — один раз, точно, со ссылкой на
+  первоисточник — и дальше любой человек получает по этому правилу свой документ.</p>
+  <div class="grid g3" style="margin-top:22px">
+    <div class="card"><h4>Одна ситуация — один узел</h4>
+      <p>Не «статья про долги», а конкретный случай: «пришёл судебный приказ, 10 дней на отмену».
+      У узла есть вход (что у человека есть), шаги, сроки и выход (готовый документ).</p></div>
+    <div class="card"><h4>Модель не пишет юридический текст</h4>
+      <p>Шаблон утверждается один раз и версионируется. Программа только подставляет данные.
+      Языковая модель объясняет, классифицирует и готовит черновики — в прод их не пускает.</p></div>
+    <div class="card"><h4>Доверие вместо дипломов</h4>
+      <p>Каждое утверждение сопровождается ссылкой на закон и датой сверки. История правок
+      шаблонов открыта — это проверяемо, в отличие от «опытный юрист с 15 годами практики».</p></div>
+  </div>
+</section>
+
+<section id="layers">
+  <div class="secnum">02 · АРХИТЕКТУРА</div>
+  <h2>Пять слоёв платформы</h2>
+  <p class="note">Сверху вниз — то, что видит пользователь, к тому, что держит всё остальное.
+  Четвёртый слой (канал) — самое узкое место проекта, а не код.</p>
+  <div style="margin-top:22px">
+    <div class="layer"><div class="n">5</div><div>
+      <div class="t">Монетизация: этичный переход</div>
+      <div class="d">После готового документа — предложение проверить сложный случай у юриста
+      (партнёрская ссылка с обязательной маркировкой). Страница «как мы зарабатываем». Никакого
+      гемблинга и «чудо-таблеток»: они убивают доверие, на котором держится всё.</div></div></div>
+    <div class="layer"><div class="n">4</div><div>
+      <div class="t">Канал: как человек нас находит</div>
+      <div class="d">Поиск по длинному хвосту · Telegram-боты под одну боль · ответы в сообществах ·
+      партнёрство с юристами (они же — первые платящие). Это узкое место: без канала платформа
+      не существует, каким бы хорошим ни был код.</div></div></div>
+    <div class="layer"><div class="n">3</div><div>
+      <div class="t">Продукт: страница-инструмент</div>
+      <div class="d">Понятный интерфейс, пошаговая форма, документ формируется прямо в браузере
+      и печатается в PDF. Персональные данные не покидают устройство пользователя.</div></div></div>
+    <div class="layer"><div class="n">2</div><div>
+      <div class="t">Доверие: верификация</div>
+      <div class="d">У каждого правового утверждения — ссылка на первоисточник, дата сверки и
+      редакция. Автопроверка в CI: ссылка жива, статья существует. Независимый аудитор проверяет
+      узел отдельно от автора.</div></div></div>
+    <div class="layer"><div class="n">1</div><div>
+      <div class="t">Данные: онтология</div>
+      <div class="d">Узлы в виде структурированных файлов в репозитории: ситуация → правовое
+      основание → шаги → сроки → шаблон документа → переменные → триггеры монетизации.
+      Всё остальное генерируется из этих данных.</div></div></div>
+  </div>
+</section>
+
+<section id="node">
+  <div class="secnum">03 · СЛОВАРЬ</div>
+  <h2>Что такое «узел» — простыми словами</h2>
+  <p class="note">Узел — это <b>одна жизненная ситуация, для которой есть законный алгоритм
+  и готовый документ</b>. Не тема и не раздел: «долги» — это не узел, «долги» — это сотни узлов.
+  Узел — минимальная единица, которую можно проверить, опубликовать и измерить.</p>
+
+  <h3>Пример: одна ситуация → разные узлы</h3>
+  <table style="margin-top:8px">
+    <tr><th style="width:42%">Ситуация человека</th><th>Это узел?</th><th>Почему</th></tr>
+    <tr><td>«Мне пришёл судебный приказ, я не согласен»</td>
+      <td><span class="tag trust">да</span></td>
+      <td>Есть срок (10 дней), есть документ (возражение), есть однозначный результат.</td></tr>
+    <tr><td>«Не получал приказ, а деньги уже списали»</td>
+      <td><span class="tag trust">да, соседний</span></td>
+      <td>Другой алгоритм: восстановление срока, поворот исполнения, жалоба приставу.</td></tr>
+    <tr><td>«У меня долги»</td>
+      <td><span class="tag stop">нет</span></td>
+      <td>Слишком широко: невозможно дать один проверенный алгоритм и один документ.</td></tr>
+  </table>
+
+  <h3>Из чего состоит узел — нажмите на поле, чтобы увидеть его в примере ниже</h3>
+  <div class="node" id="fields" style="margin-top:8px">
+    <div class="field" data-f="situation"><div class="k">situation</div><div class="v">
+      <b>Ситуация.</b> <span>Одно предложение на человеческом языке, как человек это гуглит.</span></div></div>
+    <div class="field" data-f="queries"><div class="k">queries[]</div><div class="v">
+      <b>Маркерные запросы.</b> <span>Как люди это ищут: формулировки, длинные хвосты, варианты слов.</span></div></div>
+    <div class="field" data-f="legal"><div class="k">legal_basis[]</div><div class="v">
+      <b>Правовое основание.</b> <span>Статья, часть, ссылка на первоисточник, дата сверки, редакция.</span></div></div>
+    <div class="field" data-f="checklist"><div class="k">input_checklist[]</div><div class="v">
+      <b>Что нужно от человека.</b> <span>Данные и документы, без которых шаг невозможен.</span></div></div>
+    <div class="field" data-f="steps"><div class="k">steps[]</div><div class="v">
+      <b>Шаги.</b> <span>3–5 конкретных действий по порядку, с указанием куда и как подавать.</span></div></div>
+    <div class="field" data-f="deadlines"><div class="k">deadlines[]</div><div class="v">
+      <b>Сроки.</b> <span>Жёсткие даты и последствия пропуска — то, из-за чего люди теряют деньги.</span></div></div>
+    <div class="field" data-f="document"><div class="k">document</div><div class="v">
+      <b>Шаблон документа.</b> <span>Утверждённый текст с переменными <code>{{ФИО}}</code>, не вывод модели.</span></div></div>
+    <div class="field" data-f="branch"><div class="k">branches[]</div><div class="v">
+      <b>Логические мостики.</b> <span>«Срок пропущен? → соседний узел». Удерживают человека внутри платформы.</span></div></div>
+    <div class="field" data-f="cpa"><div class="k">cpa_trigger</div><div class="v">
+      <b>Триггер монетизации.</b> <span>Этичный повод предложить юриста: сложный случай, а не «купи сейчас».</span></div></div>
+    <div class="field" data-f="audit"><div class="k">audit</div><div class="v">
+      <b>Аудит.</b> <span>Кто проверил, когда, что нашёл. Без этой записи узел не публикуется.</span></div></div>
+  </div>
+</section>
+
+<section id="example">
+  <div class="secnum">04 · ПРИМЕР</div>
+  <h2>Первый узел целиком: отмена судебного приказа</h2>
+  <p class="note">Это тот самый «первый узел»: самая массовая ситуация с жёстким сроком.
+  Ниже — реальная структура (черновик), подсвечиваемая при нажатии на поля выше.</p>
+
+  <div class="grid g2" style="margin-top:20px">
+    <div>
+      <div class="card" data-f="situation"><h4>Ситуация</h4>
+        <p>«Мировой судья вынес судебный приказ о взыскании с меня денег. Я не согласен».</p></div>
+      <div class="card" data-f="queries" style="margin-top:12px"><h4>Маркерные запросы (примеры)</h4>
+        <p>отменить судебный приказ · возражение на судебный приказ образец ·
+        судебный приказ по кредиту что делать · отмена приказа если не получал ·
+        судебный приказ ЖКХ отменить · срок отмены судебного приказа 10 дней ·
+        мировой судья судебный участок возражение · <i>…и тысячи вариаций по банкам, типам долга и регионам</i></p></div>
+      <div class="card" data-f="legal" style="margin-top:12px"><h4>Правовое основание</h4>
+        <p><b>ст. 128 ГПК РФ</b> (ред. от 04.08.2026) — судья в пятидневный срок высылает копию
+        приказа должнику, который в течение десяти дней со дня получения приказа имеет право
+        представить возражения. <b>В статье нет частей</b> — ссылка «ч. 3 ст. 128» неверна.<br>
+        <b>ч. 1 ст. 129 ГПК РФ</b> — судья отменяет приказ при поступлении возражений в срок;
+        копии определения направляются сторонам не позднее трёх дней.<br>
+        <b>ч. 2 ст. 129 ГПК РФ</b> — при пропуске срока возражения возвращаются, <i>кроме случая,
+        если должник обосновал невозможность подать их вовремя</i>.<br>
+        <span style="color:var(--ok)">Сверено по первоисточникам 29.12.2026 (КонсультантПлюс +
+        перекрёстно sudact.ru); копии источников и хеши текста — в ontology/sources/.</span></p></div>
+    </div>
+    <div>
+      <div class="card" data-f="checklist"><h4>Что нужно от человека</h4>
+        <p>Номер приказа · дата приказа · наименование судебного участка и мировой судья ·
+        взыскатель · сумма · дата получения копии приказа (или отметка, что не получал).</p></div>
+      <div class="card" data-f="steps" style="margin-top:12px"><h4>Шаги</h4>
+        <p>1. Проверить срок: 10 дней с даты получения копии.<br>
+        2. Сформировать возражение (документ ниже).<br>
+        3. Подать в тот же судебный участок: лично, почтой с описью или через ГАС «Правосудие».<br>
+        4. Сохранить подтверждение подачи.<br>
+        5. Проконтролировать определение об отмене приказа.</p></div>
+      <div class="card" data-f="branch" style="margin-top:12px"><h4>Мостик, если срок пропущен</h4>
+        <p>«Срок 10 дней уже прошёл?» → узел «Восстановление срока и поворот исполнения»,
+        а не тупик и не закрытая вкладка.</p></div>
+      <div class="card" data-f="cpa" style="margin-top:12px"><h4>Триггер монетизации (этичный)</h4>
+        <p>«Документ готов. Это типовой шаблон. Если приказ уже исполнен, арестованы счета или
+        сумма спорная — покажите документ юристу до подачи». Партнёрская ссылка, помеченная
+        как реклама.</p></div>
+      <div class="card" data-f="audit" style="margin-top:12px"><h4>Аудит</h4>
+        <p>Статус: <b style="color:var(--warn)">не проведён</b>. Узел нельзя публиковать, пока
+        независимый аудитор не сверит статьи по первоисточнику и не проверит сценарии
+        «не получал приказ», «приказ вынесен не тем судом», «долг уже списан».</p></div>
+    </div>
+  </div>
+
+  <h3>Та же структура в виде данных (то, из чего генерируется страница)</h3>
+<pre>{
+  "id": "sudebnyj-prikaz-otmena",
+  "situation": "Мировой судья вынес судебный приказ о взыскании денег. Должник не согласен.",
+  "category": "Исполнительное производство",
+  "legal_basis": [
+    { "act": "ГПК РФ", "article": "128", "part": null,
+      "edition": "ред. от 04.08.2026",
+      "quote": "Судья в пятидневный срок со дня вынесения судебного приказа высылает копию судебного приказа должнику, который в течение десяти дней со дня получения приказа имеет право представить возражения относительно его исполнения.",
+      "claim": "срок на возражения — 10 дней со дня получения приказа; статья не делится на части",
+      "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/9004fef869942e262be4e2563e1d059f1f03fca3/",
+      "cross_check_url": "https://sudact.ru/law/gpk-rf/razdel-ii/podrazdel-i/glava-11/statia-128/",
+      "artifact": "ontology/sources/gpk-128-consultant.md",
+      "checked_at": "2026-12-29", "verified": true },
+    { "act": "ГПК РФ", "article": "129", "part": "2",
+      "quote": "Возражения должника, поступившие в суд по истечении установленного статьей 128 настоящего Кодекса срока, не рассматриваются судом и возвращаются лицу, которым они были поданы, за исключением случая, если это лицо обосновало невозможность представления возражений в установленный срок по независящим от него причинам…",
+      "claim": "пропуск срока не тупик: закон допускает обоснование невозможности подать возражения вовремя",
+      "source_url": "https://www.consultant.ru/document/cons_doc_LAW_39570/fd3336defa264ba3f3adb30a5f7d9b21017a6ca2/",
+      "artifact": "ontology/sources/gpk-129-consultant.md",
+      "checked_at": "2026-12-29", "verified": true }
+  ],
+  "deadlines": [
+    { "what": "подать возражение", "term": "10 дней", "from": "дата получения копии приказа",
+      "miss_consequence": "приказ вступает в силу, долг уходит приставам", "branch": "vosstanovlenie-sroka" }
+  ],
+  "document": { "template": "vozrazhenie-sudebnyj-prikaz.md", "fields": ["fio","adres","sud","nomer","data","vzyskatel","summa"] },
+  "cpa_trigger": { "when": "после формирования документа", "offer": "проверка сложного случая юристом" },
+  "audit": { "status": "pending", "reviewer": null }
+}</pre>
+</section>
+
+<section id="demo">
+  <div class="secnum">05 · ЖИВОЙ ПРОТОТИП</div>
+  <h2>Демо: документ формируется в браузере</h2>
+  <p class="note">Ровно то, что будет на каждой странице-инструменте. Всё считается на вашем
+  устройстве: <b>ни одна буква не отправляется на сервер</b>, поэтому платформа не собирает
+  персональные данные вообще. Это и юридическое упрощение, и лучший аргумент доверия.</p>
+  <div class="privacy" style="margin:14px 0 20px">Проверьте сами: отключите интернет и нажмите
+  «Сформировать документ» — всё продолжит работать.</div>
+
+  <div class="grid g2">
+    <form id="f" autocomplete="off">
+      <label>Судебный участок и мировой судья
+        <small>Как указано в приказе, например: судебный участок № 12 г. Твери</small>
+        <input name="sud" placeholder="Судебный участок № ___ г. ___"></label>
+      <label>Номер судебного приказа
+        <input name="nomer" placeholder="2-1234/2026"></label>
+      <label>Дата вынесения приказа
+        <input name="data" type="date"></label>
+      <label>Дата получения копии приказа
+        <small>Ключевая дата: от неё считаются 10 дней (ст. 128 ГПК РФ)</small>
+        <input name="poluchil" type="date"></label>
+      <label>Взыскатель
+        <small>Банк, МФО, управляющая компания, налоговая</small>
+        <input name="vzyskatel" placeholder="ООО «___»"></label>
+      <label>Сумма взыскания, ₽
+        <input name="summa" inputmode="numeric" placeholder="58 400"></label>
+      <label>ФИО должника
+        <input name="fio" placeholder="Иванов Иван Иванович"></label>
+      <label>Адрес для переписки
+        <input name="adres" placeholder="индекс, город, улица, дом, квартира"></label>
+      <div class="row">
+        <button type="submit">Сформировать документ</button>
+        <button type="button" class="ghost" id="print" disabled>Печать / PDF</button>
+      </div>
+    </form>
+
+    <div>
+      <div class="doc" id="doc">Заполните поля слева — документ появится здесь.
+Данные никуда не отправляются.</div>
+      <div class="danger" style="margin-top:12px">Черновик шаблона для демонстрации каркаса.
+      Перед публикацией текст проверяется по первоисточнику и утверждается один раз;
+      дальше он не генерируется моделью заново.</div>
+      <div class="card" style="margin-top:12px"><h4>Срок по вашим данным</h4>
+        <p id="term">Укажите дату получения копии приказа — посчитаю последний день подачи.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pipeline">
+  <div class="secnum">06 · ПРОИЗВОДСТВО</div>
+  <h2>Конвейер: четыре роли и один независимый аудитор</h2>
+  <p class="note">Ключевое отличие от «двух агентов в одном чате»: аудитор работает
+  <b>в отдельном контексте</b> и проверяет не текст, а факты — по чек-листу и по первоисточнику.
+  Иначе перепроверка превращается в согласие с самим собой.</p>
+  <div class="flow" style="margin-top:20px">
+    <div class="step"><div class="av">1</div><div><div class="t">Охотник за ситуациями</div>
+      <div class="d">Находит массовые боли, для которых есть законный механизм. Источники: поиск,
+      форумы, судебная практика, сообщества. На выходе — список ситуаций, а не статей.</div></div></div>
+    <div class="arrow">▼</div>
+    <div class="step"><div class="av">2</div><div><div class="t">Юридический верификатор</div>
+      <div class="d">Привязывает ситуацию к актуальной статье: номер, часть, срок, орган.
+      Отсекает мифы. Каждое утверждение — со ссылкой на первоисточник и датой сверки.</div></div></div>
+    <div class="arrow">▼</div>
+    <div class="step"><div class="av">3</div><div><div class="t">Архитектор данных</div>
+      <div class="d">Превращает проверенное в структуру узла: шаги, переменные шаблона, маркерные
+      запросы, мостики, триггер монетизации. Из этого генерируются страницы.</div></div></div>
+    <div class="arrow">▼</div>
+    <div class="step audit"><div class="av">✓</div><div><div class="t">Независимый аудитор (отдельный агент)</div>
+      <div class="d">Читает только артефакт и первоисточник, но не рассуждения автора. Проверяет
+      сроки, редакции, пограничные сценарии. Без его записи «принято» узел не публикуется.</div></div></div>
+  </div>
+  <h3>Почему «не упустить ни одной детали» нужно заменить на критерий</h3>
+  <p class="note">У требования «ничего не упустить» нет определения готовности, поэтому проверка
+  вырождается в «мне нравится». Вместо этого у разведки есть измеримый результат:
+  <b>N конкурентов × M страниц × K полей</b> (title, H1, meta, структура, формы, интенты) плюс
+  отдельный список интентов, которых нет ни у одного конкурента. Недобор видно в таблице
+  покрытия — и это уже можно проверить.</p>
+</section>
+
+<section id="scale">
+  <div class="secnum">07 · МАСШТАБ</div>
+  <h2>Как из сотен узлов получаются десятки тысяч запросов</h2>
+  <p class="note">Мы не генерируем тысячи однотипных страниц: это дорвей, за который поиск
+  понижает сайт. Мы описываем <b>правило</b>, а страницы появляются только там, где у них есть
+  собственная ценность — уникальные данные, которых нет у соседней страницы.</p>
+  <table style="margin-top:18px">
+    <tr><th>Что делаем</th><th>Сколько</th><th>Уникальная ценность страницы</th></tr>
+    <tr><td>Канонические узлы (ситуации)</td><td>300–500</td>
+      <td>Проверенный алгоритм + документ</td></tr>
+    <tr><td>Переменные: регион, банк, тип долга</td><td>×2–5</td>
+      <td>Реквизиты конкретного участка/отдела, местные сроки и адреса</td></tr>
+    <tr><td>Утилиты: калькуляторы, календарь сроков</td><td>10–20</td>
+      <td>Персональный расчёт, к которому возвращаются</td></tr>
+    <tr><td>Разбор «мифы: что не работает»</td><td>50+</td>
+      <td>Защита от потери денег — сильнее любого лайфхака</td></tr>
+  </table>
+  <div class="card" style="margin-top:16px"><h4>Чего в проекте не будет</h4>
+    <p><span class="tag stop">гемблинг и ставки</span>
+    <span class="tag stop">нутра и «чудо-таблетки»</span>
+    <span class="tag stop">имитация юриста и выдуманные регалии</span>
+    <span class="tag stop">сбор персональных данных на сервере</span>
+    <span class="tag stop">тысячи одинаковых страниц</span>
+    <span class="tag stop">агрессивные «СРОЧНО СПИШЕМ ДОЛГИ»</span></p></div>
+</section>
+
+<section id="next">
+  <div class="secnum">08 · ДАЛЬШЕ</div>
+  <h2>Что делаем по шагам</h2>
+  <div class="flow" style="margin-top:18px">
+    <div class="step"><div class="av">0</div><div><div class="t">Веб-доступ — сделан</div>
+      <div class="d">Свой инструмент сбора работает; штатная правка DSH подготовлена (требует
+      перезапуска). Без доступа к источникам проект строить нельзя.</div></div></div>
+    <div class="step"><div class="av">1</div><div><div class="t">Разведка конкурентов</div>
+      <div class="d">Пять лидеров: структура, формы, монетизация, покрытие интентов, упущения.
+      Нужен ключ Яндекс XML / Wordstat — без него частотность недоступна (Яндекс отдаёт капчу).</div></div></div>
+    <div class="step"><div class="av">2</div><div><div class="t">Узел № 1 по-настоящему</div>
+      <div class="d">Сверить статьи по первоисточнику, утвердить шаблон, собрать страницу-инструмент
+      и провести независимый аудит.</div></div></div>
+    <div class="step"><div class="av">3</div><div><div class="t">Публикация и первый канал</div>
+      <div class="d">Домен, страница, отправка в индекс, Telegram-бот под ту же боль.
+      Цель — не «тысячи страниц», а первый живой человек, который получил документ.</div></div></div>
+  </div>
+</section>
+
+<footer>
+  Каркас v0.1 · визуализация проекта «Онтологическая платформа» · черновик, не юридическая услуга.
+  <br>Файл: <code>karkas.html</code> — открывается локально, работает без интернета.
+</footer>
+</div>
+
+<script>
+(function(){
+  // подсветка полей узла
+  var fields = document.querySelectorAll('#fields .field');
+  fields.forEach(function(f){
+    f.addEventListener('click', function(){
+      var key = f.dataset.f;
+      var on = f.classList.contains('active');
+      fields.forEach(function(x){ x.classList.remove('active'); });
+      document.querySelectorAll('[data-f]').forEach(function(x){
+        if (x.classList.contains('field')) return;
+        x.style.outline = '';
+        x.style.boxShadow = '';
+      });
+      if (on) return;
+      f.classList.add('active');
+      document.querySelectorAll('#example [data-f="' + key + '"]').forEach(function(x){
+        x.style.outline = '3px solid var(--accent)';
+        x.style.boxShadow = '0 0 0 6px var(--accent-soft)';
+        x.scrollIntoView({ block: 'nearest' });
+      });
+    });
+  });
+
+  // демо-конструктор
+  var form = document.getElementById('f'), doc = document.getElementById('doc'),
+      printBtn = document.getElementById('print'), termBox = document.getElementById('term'),
+      built = false;
+
+  function fmt(d){
+    if (!d) return '___';
+    var p = d.split('-');
+    return p[2] + '.' + p[1] + '.' + p[0];
+  }
+  function addDays(d, n){
+    var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x;
+  }
+  function money(v){
+    v = (v || '').replace(/[^\d]/g, '');
+    if (!v) return '___';
+    return Number(v).toLocaleString('ru-RU') + ' руб.';
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var d = Object.fromEntries(new FormData(form).entries());
+    doc.textContent =
+      'Мировому судье ' + (d.sud || '___') + '\n' +
+      'от должника: ' + (d.fio || '___') + '\n' +
+      'адрес: ' + (d.adres || '___') + '\n\n' +
+      'ВОЗРАЖЕНИЕ\nотносительно исполнения судебного приказа\n\n' +
+      'Мировым судьёй ' + (d.sud || '___') + ' вынесен судебный приказ № ' + (d.nomer || '___') +
+      ' от ' + fmt(d.data) + ' о взыскании с меня в пользу ' + (d.vzyskatel || '___') +
+      ' денежных средств в размере ' + money(d.summa) + '.\n\n' +
+      'С указанным судебным приказом я не согласен (не согласна).\n\n' +
+      'В соответствии со статьёй 128 ГПК РФ судья в пятидневный срок со дня вынесения судебного ' +
+      'приказа высылает копию судебного приказа должнику, который в течение десяти дней со дня ' +
+      'получения приказа имеет право представить возражения относительно его исполнения. ' +
+      'Копия судебного приказа получена мной ' + fmt(d.poluchil) + '.\n\n' +
+      'На основании изложенного, руководствуясь статьями 128, 129 ГПК РФ,\n\n' +
+      'ПРОШУ:\n' +
+      'отменить судебный приказ № ' + (d.nomer || '___') + ' от ' + fmt(d.data) + ', вынесенный ' +
+      'мировым судьёй ' + (d.sud || '___') + '.\n\n' +
+      'Приложение: копия настоящего возражения по числу лиц, участвующих в деле.\n\n' +
+      '«___» ____________ 20___ г.     ______________ / ' + (d.fio || '___') + ' /';
+    built = true;
+    printBtn.disabled = false;
+
+    if (d.poluchil){
+      var last = addDays(new Date(d.poluchil + 'T00:00:00'), 10);
+      var opts = { day: 'numeric', month: 'long', year: 'numeric' };
+      var daysLeft = Math.ceil((last - new Date()) / 86400000);
+      termBox.innerHTML = 'Копия получена ' + fmt(d.poluchil) + '. Последний день подачи возражения: <b>' +
+        last.toLocaleDateString('ru-RU', opts) + '</b>. ' +
+        (daysLeft > 0
+          ? '<span style="color:var(--ok)">Осталось дней: ' + daysLeft + '</span>'
+          : '<span style="color:var(--stop)">Срок на сегодня истёк — нужен узел о восстановлении срока.</span>');
+    }
+  });
+
+  printBtn.addEventListener('click', function(){ if (built) window.print(); });
+})();
+</script>
+</body>
+</html>
