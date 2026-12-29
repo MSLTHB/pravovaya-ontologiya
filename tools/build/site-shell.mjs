@@ -125,6 +125,8 @@ export function page({ title, description, active = '', body, canonical = '' }) 
   const nav = NAV.map(
     (n) => `<a href="${n.href}"${n.key === active ? ' class="active"' : ''}>${esc(n.label)}</a>`,
   ).join('');
+  const pageUrl = canonical || SITE + '/';
+  const ogImage = `${SITE}/og-image.png`;
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -133,6 +135,21 @@ export function page({ title, description, active = '', body, canonical = '' }) 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#1a4f9c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Правопонятно">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(pageUrl)}">
+<meta property="og:image" content="${esc(ogImage)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
 <style>${SITE_CSS}</style>
 </head>
 <body>

@@ -1,20 +1,25 @@
 // Проверка живого сайта по домену: HTTPS, сертификат, коды ответов, наличие noindex.
 //   node tools/deploy/check-live.mjs [https://pravoponyatno.ru]
 const base = (process.argv[2] ?? 'https://pravoponyatno.ru').replace(/\/$/, '');
-const paths = [
-  '/',
-  '/situacii/',
-  '/kak-eto-rabotaet/',
-  '/otkrytaya-baza/',
-  '/o-proekte/',
-  '/sudebnyj-prikaz-otmena/',
-  '/sudebnyj-prikaz-vosstanovlenie-sroka/',
-  '/povorot-ispolneniya-i-vozvrat/',
-  '/robots.txt',
-  '/sitemap.xml',
-  '/net-takoy-stranicy/',
-  '/index.php.beget-stub',
-];
+const paths = process.argv.length > 3
+  ? process.argv.slice(3)
+  : [
+      '/',
+      '/situacii/',
+      '/kak-eto-rabotaet/',
+      '/otkrytaya-baza/',
+      '/o-proekte/',
+      '/sudebnyj-prikaz-otmena/',
+      '/sudebnyj-prikaz-vosstanovlenie-sroka/',
+      '/povorot-ispolneniya-i-vozvrat/',
+      '/favicon.ico',
+      '/favicon.svg',
+      '/apple-touch-icon.png',
+      '/og-image.png',
+      '/robots.txt',
+      '/sitemap.xml',
+      '/net-takoy-stranicy/',
+    ];
 
 let failures = 0;
 for (const p of paths) {

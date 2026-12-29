@@ -1,12 +1,24 @@
 // Сборка сайта: главная, каталог ситуаций, «как это работает», «открытая база», «о проекте»,
 // а также sitemap.xml и robots.txt. Страницы узлов собирает build-node.mjs — на той же оболочке.
 //   node tools/build/build-index.mjs
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadYaml } from './yaml.mjs';
 import { page, crumbs, nodeCard, SITE, REPO, esc } from './site-shell.mjs';
 
 const ROOT = process.cwd();
+
+// Статика из site/ (иконки, картинка для соцсетей) копируется в сборку как есть.
+const siteDir = join(ROOT, 'site');
+mkdirSync(join(ROOT, 'build'), { recursive: true });
+if (existsSync(siteDir)) {
+  for (const name of readdirSync(siteDir)) {
+    if (!/\.(png|ico|svg|jpg|jpeg|webp|txt|xml)$/i.test(name)) continue;
+    if (/\.svg$/i.test(name) && !/favicon\.svg$/i.test(name)) continue; // исходники без og-image.svg
+    copyFileSync(join(siteDir, name), join(ROOT, 'build', name));
+  }
+  process.stdout.write('  статика: иконки и картинка для соцсетей скопированы\n');
+}
 const nodesDir = join(ROOT, 'ontology/nodes');
 const nodes = [];
 for (const f of readdirSync(nodesDir).filter((x) => x.endsWith('.yaml'))) {
