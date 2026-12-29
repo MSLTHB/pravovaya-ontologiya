@@ -73,12 +73,17 @@ function build(node, templateText, calendar, allNodes) {
   const doc = node.documents[0];
   const body = templateBody(templateText);
   const deadline = node.deadlines[0];
-  const days = Number((deadline.term.match(/(\d+)/) ?? [])[1] ?? 10);
+  // Срок может быть не установлен законом (например, заявление о повороте исполнения):
+  // тогда калькулятор не показываем, а текст срока выводим как есть.
+  const daysMatch = deadline.term.match(/(\d+)/);
+  const hasTerm = !!daysMatch;
+  const days = hasTerm ? Number(daysMatch[1]) : 0;
   const startField = deadline.start_field ?? '';
   // Как считать дни: рабочими (по умолчанию, ч. 3 ст. 107 ГПК РФ) или календарными.
   const countMode = deadline.count === 'calendar' ? 'calendar' : 'working';
   const hasPropuskBlock = body.includes('{{propusk_block}}');
   const hasNePoluchen = (node.field_defs ?? []).some((f) => f.id === 'ne_poluchen');
+  const hasIsk = (node.field_defs ?? []).some((f) => f.id === 'isk_podan');
   const audited = node.audit?.status === 'approved';
   const optional = (node.field_defs ?? []).filter((f) => f.required === false).map((f) => f.id);
   const coveredYears = (node.calendar?.years ?? []).map(String);
@@ -156,7 +161,7 @@ ${fields}
       </form>
       <div>
         <div class="doc" id="doc">Заполните поля — документ появится здесь.</div>
-        <div class="legal-card term-card" style="margin-top:12px"><h4>Срок по вашим данным</h4><div id="term" class="muted">Укажите дату получения приказа (или отметьте, что он не получен).</div></div>
+        ${hasTerm ? '<div class="legal-card term-card" style="margin-top:12px"><h4>Срок по вашим данным</h4><div id="term" class="muted">Укажите дату, от которой считать срок.</div></div>' : '<div class="legal-card term-card" style="margin-top:12px"><h4>Срок</h4><div class="muted">Закон не устанавливает срока для этого заявления: подать можно, пока не истёк общий срок на защиту права. Заявление рассматривается в судебном заседании.</div></div>'}
         <div class="cta" style="margin-top:12px">
           <div class="label">Реклама · здесь будет партнёрская ссылка</div>
           <div class="muted" style="margin-top:6px">${esc(node.cpa_trigger?.offer ?? '')}. Показывается только после готового документа и только как предложение проверить сложный случай.</div>
@@ -174,6 +179,7 @@ ${related(allNodes, node.id)}
   var COUNT_MODE = ${JSON.stringify(countMode)};
   var HAS_PROPUSK = ${hasPropuskBlock ? 'true' : 'false'};
   var HAS_NE_POLUCHEN = ${hasNePoluchen ? 'true' : 'false'};
+  var HAS_ISK = ${hasIsk ? 'true' : 'false'};
   var CAL_DATES = ${JSON.stringify(calDates)};
   var CAL_YEARS = ${JSON.stringify(coveredYears)};
   var HOLIDAYS = new Set(CAL_DATES);
@@ -254,13 +260,30 @@ ${related(allNodes, node.id)}
       'В подтверждение прилагаю: ' + prilozh + '.';
   }
 
+  function iskLine(data){
+    if (!HAS_ISK) return '';
+    if (data.isk_podan){
+      return 'Мне известно, что по требованию взыскателя возбуждено исковое производство. Согласно пункту 35\\n' +
+        'Постановления Пленума Верховного Суда РФ от 27.12.2016 № 62 в этом случае поворот исполнения\\n' +
+        'судебного приказа не допускается, а удержанные суммы подлежат учёту при рассмотрении искового\\n' +
+        'заявления. Заявление подаётся с учётом этого обстоятельства.';
+    }
+    return 'На момент подачи настоящего заявления производство по делу на основании поданного взыскателем\\n' +
+      'искового заявления не возбуждено (условие пункта 35 Постановления Пленума Верховного Суда РФ\\n' +
+      'от 27.12.2016 № 62 соблюдено).';
+  }
+
   function fill(data){
     var info = termInfo(data);
     var out = TEMPLATE.replace(/\\{\\{(\\w+)\\}\\}/g, function(_, key){
       if (key === 'poluchil_line') return receiptLine(data);
       if (key === 'propusk_block') return propuskBlock(info, data);
+      if (key === 'isk_line') return iskLine(data);
       var v = data[key];
       if (key === 'summa') return money(v) || (OPTIONAL.has(key) ? '' : '___');
+      // Любая дата в формате ГГГГ-ММ-ДД печатается по-русски: поля могут называться по-разному
+      // (data, data_otmeny, poluchil, hranenie и т. д.).
+      if (typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(v.trim())) return fmt(v.trim());
       if (key === 'data') return fmt(v) || '___';
       if (!v || !String(v).trim()) return OPTIONAL.has(key) ? '' : '___';
       return String(v);
@@ -269,7 +292,7 @@ ${related(allNodes, node.id)}
   }
 
   function showTerm(info){
-    if (!info) return;
+    if (!info || !termBox) return;
     if (info.invalid){ termBox.textContent = 'Дата указана неверно — проверьте ввод.'; return; }
     if (info.future){ termBox.innerHTML = '<span style="color:var(--warn)">Указанная дата в будущем — проверьте ввод.</span>'; return; }
     var human = info.last.toLocaleDateString('ru-RU');
@@ -309,7 +332,7 @@ ${related(allNodes, node.id)}
         doc.textContent = 'Документ не сформирован: при пропущенном сроке обязательно указать причину и приложения (ч. 2 ст. 129 ГПК РФ, п. 33–34 ППВС № 62).';
         built = false;
         printBtn.disabled = true;
-        termBox.innerHTML = '<span style="color:var(--stop)">Заполните поля «Причина, по которой не удалось подать вовремя» и «Какие документы приложите» — иначе возражения вернут.</span>';
+        if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Заполните поля «Причина, по которой не удалось подать вовремя» и «Какие документы приложите» — иначе возражения вернут.</span>';
         var el = form.elements[missing[0]];
         if (el && el.focus) el.focus();
         return;

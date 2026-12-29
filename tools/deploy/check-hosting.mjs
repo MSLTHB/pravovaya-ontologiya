@@ -4,7 +4,9 @@ import http from 'node:http';
 
 const IP = process.env.CHECK_IP ?? '45.130.41.113';
 const HOST = process.env.CHECK_HOST ?? 'pravoponyatno.ru';
-const paths = ['/', '/situacii/', '/kak-eto-rabotaet/', '/sudebnyj-prikaz-otmena/', '/robots.txt', '/sitemap.xml', '/no-such-page/'];
+const base = ['/', '/situacii/', '/kak-eto-rabotaet/', '/otkrytaya-baza/', '/o-proekte/', '/sudebnyj-prikaz-otmena/', '/sudebnyj-prikaz-vosstanovlenie-sroka/', '/povorot-ispolneniya-i-vozvrat/', '/robots.txt', '/sitemap.xml', '/no-such-page/'];
+// дополнительные пути можно передать аргументами
+const paths = process.argv.length > 2 ? process.argv.slice(2) : base;
 
 function head(path) {
   return new Promise((resolve) => {
