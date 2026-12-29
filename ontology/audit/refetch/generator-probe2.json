@@ -1,0 +1,13 @@
+{
+ "initialDisabled": true,
+ "afterBuild": {
+  "docHasName": true,
+  "term": "Последний день подачи: 20.12.2026. Срок истёк — нужен порядок восстановления срока.",
+  "enabled": true
+ },
+ "afterReset": {
+  "docHasName": true,
+  "term": "Последний день подачи: 20.12.2026. Срок истёк — нужен порядок восстановления срока.",
+  "enabled": true
+ }
+}

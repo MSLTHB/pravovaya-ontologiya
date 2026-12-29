@@ -9,6 +9,11 @@ const indexes = [
   ['sudact-gpk', 'https://sudact.ru/law/gpk-rf/'],
 ];
 
+// Что искать в оглавлении: по умолчанию статьи о приказном производстве,
+// можно передать свой шаблон аргументом: node find-articles.mjs <out> "Статья 10[0-9]"
+const pattern = process.argv[3] ?? 'Статья\\s*(12[0-9]|130)\\b';
+const rx = new RegExp(pattern);
+
 const out = [];
 for (const [name, url] of indexes) {
   try {
@@ -17,7 +22,7 @@ for (const [name, url] of indexes) {
     const seen = new Set();
     for (const m of body.matchAll(/<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
       const text = decodeEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-      if (!/Статья\s*(12[0-9]|130)\b/.test(text)) continue;
+      if (!rx.test(text)) continue;
       const href = new URL(m[1], url).href;
       const key = text + '|' + href;
       if (seen.has(key)) continue;

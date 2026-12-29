@@ -45,11 +45,37 @@
           "claim": { "type": "string", "description": "Что из цитаты следует для пользователя." },
           "source_url": { "type": "string" },
           "cross_check_url": { "type": "string" },
+          "official_url": { "type": "string", "description": "Ссылка на официальную публикацию (pravo.gov.ru, vsrf.ru)." },
           "source_artifact": { "type": "string", "description": "Путь к сохранённой копии источника." },
           "source_sha256": { "type": "string" },
           "checked_at": { "type": "string" },
           "verified": { "type": "boolean" }
         }
+      }
+    },
+    "procedural_sources": {
+      "type": "array",
+      "description": "Официальные разъяснения порядка действий (не нормы права): подтверждают маршрут подачи.",
+      "items": {
+        "type": "object",
+        "required": ["id", "claim", "url", "checked_at"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "claim": { "type": "string" },
+          "url": { "type": "string" },
+          "artifact": { "type": "string" },
+          "source_sha256": { "type": "string" },
+          "checked_at": { "type": "string" }
+        }
+      }
+    },
+    "calendar": {
+      "type": "object",
+      "description": "Данные для расчёта срока: официальные нерабочие праздничные дни.",
+      "additionalProperties": false,
+      "properties": {
+        "holidays": { "type": "array", "items": { "type": "string" }, "description": "Даты в формате ГГГГ-ММ-ДД." }
       }
     },
     "input_checklist": { "type": "array", "items": { "type": "string" }, "description": "Что нужно от человека." },
@@ -63,7 +89,7 @@
         "properties": {
           "id": { "type": "string" },
           "label": { "type": "string" },
-          "type": { "enum": ["text", "date", "money", "textarea"] },
+          "type": { "enum": ["text", "date", "money", "textarea", "checkbox"] },
           "placeholder": { "type": "string" },
           "hint": { "type": "string" },
           "required": { "type": "boolean" }

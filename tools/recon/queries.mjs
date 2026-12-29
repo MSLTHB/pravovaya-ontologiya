@@ -13,7 +13,9 @@ const seeds = readFileSync(seedsFile, 'utf8').split(/\r?\n/).map((s) => s.trim()
 
 /** query -> { engines:Set, bestPos:number, depth:number, parents:Set } */
 const acc = new Map();
-function add(query, engine, pos, depth, parent) {
+function add(rawQuery, engine, pos, depth, parent) {
+  // Яндекс отдаёт подсказки Алисы с префиксом «Алиса AI ⋅ …» — это не поисковый запрос.
+  const query = String(rawQuery).replace(/^\s*(Алиса\s*AI|Alisa\s*AI)\s*[⋅·•]\s*/i, '').trim();
   const key = query.toLowerCase().trim();
   if (key.length < 3) return;
   let rec = acc.get(key);

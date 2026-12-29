@@ -50,7 +50,23 @@ const res = await fetch(url, {
   signal: AbortSignal.timeout(30000),
   redirect: 'follow',
 });
-const html = await res.text();
+
+// Госсайты часто отдают windows-1251: определяем кодировку по заголовку и <meta charset>,
+// иначе русский текст превращается в мусор.
+const bytes = Buffer.from(await res.arrayBuffer());
+const headerCharset = (res.headers.get('content-type') ?? '').match(/charset=([\w-]+)/i)?.[1];
+const headAscii = bytes.subarray(0, 4096).toString('latin1');
+const metaCharset =
+  headAscii.match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1] ??
+  headAscii.match(/<meta[^>]+content=["'][^"']*charset=([\w-]+)/i)?.[1];
+const charset = (headerCharset ?? metaCharset ?? 'utf-8').toLowerCase();
+let html;
+try {
+  html = new TextDecoder(charset === 'windows-1251' ? 'windows-1251' : charset).decode(bytes);
+} catch {
+  html = bytes.toString('utf8');
+}
+if (charset !== 'utf-8' && /[ÐÑ][\u0080-\u00bf]/.test(html.slice(0, 2000))) html = bytes.toString('utf8');
 let text = htmlToText(html);
 
 if (selector) {
