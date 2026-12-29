@@ -1,4 +1,4 @@
-# Проверка ссылок и цитат · 2026-12-29T08:14:22
+# Проверка ссылок и цитат · 2026-12-29T08:53:34
 
 ## Узел sudebnyj-prikaz-otmena — Отмена судебного приказа
 
@@ -7,7 +7,7 @@
 - основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/9004fef869942e262be4e2563e1d059f1f03fca3/
 - перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-ii/podrazdel-i/glava-11/statia-128/
 - артефакт: дословное совпадение · ontology/sources/gpk-128-consultant.md
-- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- официальная публикация: HTTP ошибка: The operation was aborted due to timeout · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
 - хеш артефакта: совпадает · ontology/sources/gpk-128-consultant.md
 - редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-29
 
@@ -113,5 +113,32 @@
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
-- процедурный источник gosuslugi-filing: HTTP 200, прочитано через браузер (3489 симв.), утверждение согласуется с живой страницей · https://www.gosuslugi.ru/help/faq/apply_court/2003202327
+### ГПК РФ ст. 123 ч. 1 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/a4c4b072c3feba1662961f6301e988f6b4539b28/
+- перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-ii/podrazdel-i/glava-11/statia-123/
+- артефакт: дословное совпадение · ontology/sources/gpk-123-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-123-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-29
+
+### ГПК РФ ст. 33 ч. 2 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/d7687282008b6c40b91fed0d5d32831dfd4e0768/
+- перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-i/glava-3_1/statia-33/
+- артефакт: дословное совпадение · ontology/sources/gpk-33-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-33-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-29
+
+### ГПК РФ ст. 33 ч. 3 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/d7687282008b6c40b91fed0d5d32831dfd4e0768/
+- перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-i/glava-3_1/statia-33/
+- артефакт: дословное совпадение · ontology/sources/gpk-33-consultant.md
+- официальная публикация: HTTP ошибка: The operation was aborted due to timeout · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-33-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-29
+
+- процедурный источник gosuslugi-filing: HTTP 200, прочитано через браузер (1433 симв.), утверждение согласуется с живой страницей · https://www.gosuslugi.ru/help/faq/apply_court/2003202327
 - хеш артефакта gosuslugi-filing: совпадает · ontology/sources/gosuslugi-osparivanie-prikaza.md

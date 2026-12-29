@@ -1,0 +1,61 @@
+== снимок до проверки ==
+e389ea769943a57b  08:52:59  ontology/nodes/sudebnyj-prikaz-otmena.yaml
+b93ad5cda55cdf29  08:00:19  ontology/templates/vozrazhenie-sudebnyj-prikaz.md
+bd05fd3e9eb0ae68  07:59:06  tools/build/build-node.mjs
+f163c754035839a4  08:06:47  tools/build/smoke-test.mjs
+5deddfa9ec216725  08:52:59  tools/legal/verify-node.mjs
+1ec405b8077795ef  07:58:00  tools/legal/parse-calendar.mjs
+870d3d23c9b58f2c  07:58:27  ontology/calendar/ru-nonworking.json
+4595a261a67ba6f8  08:03:14  ontology/schema.json
+ce3f833adf391537  08:39:32  build/sudebnyj-prikaz-otmena/index.html
+
+== снимок после проверки ==
+e389ea769943a57b  08:52:59  ontology/nodes/sudebnyj-prikaz-otmena.yaml
+b93ad5cda55cdf29  08:00:19  ontology/templates/vozrazhenie-sudebnyj-prikaz.md
+bd05fd3e9eb0ae68  07:59:06  tools/build/build-node.mjs
+f163c754035839a4  08:06:47  tools/build/smoke-test.mjs
+5deddfa9ec216725  08:52:59  tools/legal/verify-node.mjs
+1ec405b8077795ef  07:58:00  tools/legal/parse-calendar.mjs
+870d3d23c9b58f2c  07:58:27  ontology/calendar/ru-nonworking.json
+4595a261a67ba6f8  08:03:14  ontology/schema.json
+ce3f833adf391537  08:39:32  build/sudebnyj-prikaz-otmena/index.html
+
+== сравнение ==
+поставляемая: ce3f833adf391537, сборка из текущего yaml: a94b81e987a8de26
+воспроизводится побайтово: НЕТ, различающихся строк: 212
+  строка 184:
+    поставляемая:         <blockquote>Суд передает дело на рассмотрение другого суда общей юрисдикции, если: … 3) при рассмотрении дела в данном суде выявилось, что оно было принято к производству с нарушением правил подсудности. … О пере
+    из yaml:              <blockquote>при рассмотрении дела в данном суде выявилось, что оно было принято к производству с нарушением правил подсудности;</blockquote>
+  строка 185:
+    поставляемая:         <div class="muted">Что это значит: Если приказ вынесен с нарушением подсудности, дело подлежит передаче другому суду, а определение о передаче или об отказе обжалуется частной жалобой.</div>
+    из yaml:              <div class="muted">Что это значит: Приказ, вынесенный с нарушением правил подсудности, подлежит передаче на рассмотрение другого суда (пункт 3 части второй статьи 33 ГПК РФ).</div>
+  строка 188:
+    поставляемая:   <h3>Официальные разъяснения порядка подачи</h3>
+    из yaml:            <div class="card">
+  строка 189:
+    поставляемая:       <div class="card"><div>Возражение можно подать онлайн через Госуслуги; госпошлина не платится; при пропуске срока нужно описать уважительные причины, приложить документы и просить о восстановлении срока.</div>
+    из yaml:              <h4>ГПК РФ, ст. 33 ч. 3</h4>
+  строка 190:
+    поставляемая:         <div class="src"><a href="https://www.gosuslugi.ru/help/faq/apply_court/2003202327" rel="nofollow noopener" target="_blank">www.gosuslugi.ru</a> · сверено 2026-12-29</div></div>
+    из yaml:              <div class="muted">ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026)</div>
+  строка 191:
+    поставляемая: </section>
+    из yaml:              <blockquote>О передаче дела в другой суд или об отказе в передаче дела в другой суд выносится определение суда, на которое может быть подана частная жалоба.</blockquote>
+  строка 192:
+    поставляемая: 
+    из yaml:              <div class="muted">Что это значит: Определение о передаче дела (или об отказе в передаче) можно обжаловать частной жалобой.</div>
+  строка 193:
+    поставляемая: <section class="steps-sec">
+    из yaml:              <div class="src"><a href="https://www.consultant.ru/document/cons_doc_LAW_39570/d7687282008b6c40b91fed0d5d32831dfd4e0768/" rel="nofollow noopener" target="_blank">consultant.ru</a> · сверено также: <a href="https
+  строка 194:
+    поставляемая:   <h2>Порядок действий</h2>
+    из yaml:            </div>
+  строка 195:
+    поставляемая:   <ol>
+    из yaml:        <h3>Официальные разъяснения порядка подачи</h3>
+  строка 196:
+    поставляемая:       <li><b>Посчитать срок: десять дней со дня, следующего за днём получения приказа</b><div class="muted">Нерабочие дни в срок не включаются (ч. 3 ст. 107 ГПК РФ), то есть считаем по рабочим дням. Если копия не получен
+    из yaml:            <div class="card"><div>Возражение можно подать онлайн через Госуслуги; госпошлина не платится; при пропуске срока нужно описать уважительные причины, приложить документы и просить о восстановлении срока.</div>
+  строка 197:
+    поставляемая:       <li><b>Сформировать возражение относительно исполнения судебного приказа</b><div class="muted">Достаточно заявить несогласие: обосновывать причины не требуется (п. 31 ППВС № 62). Документ формируется в браузере, да
+    из yaml:              <div class="src"><a href="https://www.gosuslugi.ru/help/faq/apply_court/2003202327" rel="nofollow noopener" target="_blank">www.gosuslugi.ru</a> · сверено 2026-12-29</div></div>

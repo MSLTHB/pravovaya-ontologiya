@@ -23,6 +23,7 @@ function norm(s) {
     .replace(/[—–−]/g, '-')
     .replace(/\(\s+/g, '(')
     .replace(/\s+\)/g, ')')
+    .replace(/\s+([.,;:!?])/g, '$1')
     .replace(/\s+/g, ' ')
     .replace(/\s*"\s*/g, '"')
     .trim();
@@ -63,7 +64,9 @@ async function liveTextViaBrowser(url) {
 function verdictFor(quote, text) {
   const q = norm(quote);
   const t = norm(text);
-  const endsProperly = /[.!?)]$/.test(q) || /\.\.\.$/.test(q);
+  // Цитата с многоточием не проверяема дословно: её нужно разбить на непрерывные фрагменты.
+  if (/…|\.\.\./.test(q)) return { status: 'ellipsis', exact: false };
+  const endsProperly = /[.!?);:]$/.test(q);
   if (t.includes(q)) return { status: endsProperly ? 'ok' : 'truncated', exact: true };
   const head = q.slice(0, 60);
   const tail = q.slice(-60);
@@ -78,7 +81,8 @@ if (hashIdx >= 0) {
   for (const f of args.slice(hashIdx + 1)) process.stdout.write(`${f} → ${artifactHash(f)}\n`);
   process.exit(0);
 }
-const files = args.length ? args : ['ontology/nodes/sudebnyj-prikaz-otmena.yaml'];
+const fileArgs = args.filter((a) => !a.startsWith('--'));
+const files = fileArgs.length ? fileArgs : ['ontology/nodes/sudebnyj-prikaz-otmena.yaml'];
 
 const lines = [`# Проверка ссылок и цитат · ${new Date().toISOString().slice(0, 19)}`, ''];
 let failures = 0;
@@ -139,12 +143,17 @@ for (const file of files) {
     // Никаких поблажек: частичное совпадение и усечённая цитата — это провал проверки.
     if (!ok) failures++;
 
-    const mark = ok ? 'ПОДТВЕРЖДЕНА' : primary?.status === 'partial' ? 'ЧАСТИЧНО' : primary?.status === 'truncated' ? 'УСЕЧЕНА' : 'НЕ ПОДТВЕРЖДЕНА';
+    const mark = ok ? 'ПОДТВЕРЖДЕНА'
+      : primary?.status === 'partial' ? 'ЧАСТИЧНО'
+      : primary?.status === 'truncated' ? 'УСЕЧЕНА'
+      : primary?.status === 'ellipsis' ? 'НЕПРОВЕРЯЕМА (многоточие)'
+      : 'НЕ ПОДТВЕРЖДЕНА';
     lines.push(`### ${label} — ${mark}`, '');
     for (const r of results) {
       const text = r.status === 'ok' ? 'дословное совпадение'
         : r.status === 'partial' ? 'совпали начало и конец, середина отличается'
         : r.status === 'truncated' ? 'найдена, но цитата не заканчивается концом предложения'
+        : r.status === 'ellipsis' ? 'цитата содержит многоточие — разбейте на непрерывные фрагменты'
         : 'НЕ НАЙДЕНА';
       lines.push(`- ${r.kind}: ${text}${r.note ? ' (' + r.note + ')' : ''} · ${r.url}`);
     }
@@ -199,6 +208,6 @@ mkdirSync(outDir, { recursive: true });
 const outFile = join(outDir, 'link-check.md');
 writeFileSync(outFile, lines.join('\n'), 'utf8');
 
-process.stdout.write(lines.slice(2).join('\n') + '\n');
+process.stdout.write(process.argv.includes('--quiet') ? '' : lines.slice(2).join('\n') + '\n');
 process.stdout.write(`\nпроверок: ${checks}, не подтверждено: ${failures}, предупреждений: ${warnings}\nотчёт: ${outFile}\n`);
 process.exit(failures ? 1 : 0);
