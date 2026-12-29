@@ -61,6 +61,28 @@ node tools\recon\map.mjs recon\out\queries.jsonl recon\out\pages.jsonl recon\out
 node tools\recon\competitors.mjs recon\out\full
 ```
 
+## Размещение сайта
+
+**Сайт размещён на виртуальном хостинге Beget** (аккаунт `ruslan4y`, тариф Start, сервер
+`ruslan4y.beget.tech`), каталог `/pravoponyatno.ru/public_html`. Заглушка хостинга
+(`index.php`) переименована в `index.php.beget-stub`.
+
+- Домен: **pravoponyatno.ru** (зарегистрирован в Beget, оплачен до 29.12.2027).
+- Заливка: `tools/deploy/ftp.mjs` — минимальный FTP-клиент без зависимостей
+  (`FTP_HOST=ruslan4y.beget.tech FTP_USER=... FTP_PASS=... node tools/deploy/ftp.mjs upload build /pravoponyatno.ru/public_html`).
+- Проверка до делегирования домена: `tools/deploy/check-hosting.mjs` — запросы к IP хостинга
+  с заголовком `Host: pravoponyatno.ru`.
+- Состояние DNS: `tools/deploy/dns-doh.mjs pravoponyatno.ru` — проверка NS и A через
+  DNS-over-HTTPS (Google и Cloudflare).
+
+Альтернативы, которые остаются в силе:
+
+- **GitHub Pages** (https://mslthb.github.io/pravovaya-ontologiya/) — бесплатное зеркало и превью,
+  собирается автоматически при каждом пуше.
+- **Свой VPS** (Beget, `45.90.34.210`) — скрипт `deploy/upload-to-vps.ps1` и конфиг nginx
+  `deploy/nginx-pravoponyatno.conf`. Понадобится, когда появятся серверные задачи: поиск по большой
+  базе, приём postback от партнёрских сетей, серверные события Метрики.
+
 ## Статус (29.12.2026)
 
 **Репозиторий: https://github.com/MSLTHB/pravovaya-ontologiya** (публичный, ветка `main`).
