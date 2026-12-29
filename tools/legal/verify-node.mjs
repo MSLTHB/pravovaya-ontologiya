@@ -9,6 +9,7 @@
 //   УСЕЧЕНА         — цитата не заканчивается концом предложения: вероятно, обрезана
 //   НЕ ПОДТВЕРЖДЕНА — цитаты в источнике нет
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { loadYaml } from '../build/yaml.mjs';
 import { get, htmlToText } from '../recon/lib.mjs';
@@ -27,13 +28,35 @@ function norm(s) {
     .trim();
 }
 
-/** Текст сохранённого артефакта без шапки метаданных. */
-function artifactText(relPath) {
+/** Тело артефакта без шапки метаданных (каноническая форма: LF, без крайних пробелов). */
+function artifactBody(relPath) {
   const abs = join(ROOT, relPath);
   if (!existsSync(abs)) return null;
   const raw = readFileSync(abs, 'utf8');
-  const m = raw.match(/^---\n[\s\S]*?\n---\n([\s\S]*)$/);
-  return m ? m[1] : raw;
+  const m = raw.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n([\s\S]*)$/);
+  return (m ? m[1] : raw).replace(/\r\n/g, '\n').trim();
+}
+
+/** Сверка зафиксированного sha256 с каноническим телом артефакта. */
+function artifactHash(relPath) {
+  const body = artifactBody(relPath);
+  if (body === null) return null;
+  return createHash('sha256').update(body, 'utf8').digest('hex');
+}
+
+/** Чтение JS-страницы (SPA) через свой браузер: обычный HTTP такие страницы отдаёт пустыми. */
+async function liveTextViaBrowser(url) {
+  const { launch, Cdp } = await import('../recon/browser.mjs');
+  await launch({});
+  const cdp = await new Cdp().connect();
+  const page = await cdp.newPage();
+  try {
+    await page.navigate(url, 7000);
+    return (await page.evalJs('document.body ? document.body.innerText : ""')) ?? '';
+  } finally {
+    await page.close();
+    cdp.close();
+  }
 }
 
 /** Полная проверка одной цитаты. Никаких поблажек: совпадение только по голове — это провал. */
@@ -49,6 +72,12 @@ function verdictFor(quote, text) {
 }
 
 const args = process.argv.slice(2);
+const hashIdx = args.indexOf('--hash');
+if (hashIdx >= 0) {
+  // Служебный режим: посчитать канонический sha256 тела артефакта для занесения в узел.
+  for (const f of args.slice(hashIdx + 1)) process.stdout.write(`${f} → ${artifactHash(f)}\n`);
+  process.exit(0);
+}
 const files = args.length ? args : ['ontology/nodes/sudebnyj-prikaz-otmena.yaml'];
 
 const lines = [`# Проверка ссылок и цитат · ${new Date().toISOString().slice(0, 19)}`, ''];
@@ -89,7 +118,7 @@ for (const file of files) {
     }
 
     // Сохранённый артефакт — наша собственная улика: он зафиксирован с sha256 на дату сверки.
-    const artifact = basis.source_artifact ? artifactText(basis.source_artifact) : null;
+    const artifact = basis.source_artifact ? artifactBody(basis.source_artifact) : null;
     if (artifact) {
       results.push({ kind: 'артефакт', url: basis.source_artifact, ...verdictFor(basis.quote, artifact) });
     }
@@ -107,9 +136,8 @@ for (const file of files) {
 
     const primary = results.find((r) => r.kind === 'основной');
     const ok = primary?.status === 'ok';
-    const warn = !ok && (primary?.status === 'partial' || primary?.status === 'truncated');
-    if (!ok && !warn) failures++;
-    if (warn) warnings++;
+    // Никаких поблажек: частичное совпадение и усечённая цитата — это провал проверки.
+    if (!ok) failures++;
 
     const mark = ok ? 'ПОДТВЕРЖДЕНА' : primary?.status === 'partial' ? 'ЧАСТИЧНО' : primary?.status === 'truncated' ? 'УСЕЧЕНА' : 'НЕ ПОДТВЕРЖДЕНА';
     lines.push(`### ${label} — ${mark}`, '');
@@ -121,6 +149,15 @@ for (const file of files) {
       lines.push(`- ${r.kind}: ${text}${r.note ? ' (' + r.note + ')' : ''} · ${r.url}`);
     }
     if (official) lines.push(`- официальная публикация: HTTP ${official.http} · ${official.url}`);
+    if (basis.source_artifact && basis.source_sha256) {
+      const actual = artifactHash(basis.source_artifact);
+      const match = actual === basis.source_sha256;
+      checks++;
+      if (!match) failures++;
+      lines.push(
+        `- хеш артефакта: ${match ? 'совпадает' : 'НЕ СОВПАДАЕТ (в узле ' + basis.source_sha256.slice(0, 16) + '…, фактически ' + String(actual).slice(0, 16) + '…)'} · ${basis.source_artifact}`,
+      );
+    }
     lines.push(`- редакция по данным узла: ${basis.edition ?? 'не указана'} · сверено: ${basis.checked_at ?? '—'}`, '');
   }
 
@@ -128,11 +165,30 @@ for (const file of files) {
     checks++;
     try {
       const { status, body } = await get(p.url, { timeout: 30000 });
-      const found = norm(htmlToText(body)).includes(norm(p.claim.split('.')[0])) || status === 200;
-      lines.push(`- процедурный источник ${p.id}: HTTP ${status}${found ? '' : ' (текст утверждения не найден — проверить вручную)'} · ${p.url}`);
+      let text = norm(htmlToText(body)).toLowerCase();
+      let via = 'HTTP';
+      if (text.length < 400) {
+        // JS-страница (SPA): читаем её настоящим браузером.
+        text = norm(await liveTextViaBrowser(p.url)).toLowerCase();
+        via = 'браузер';
+      }
+      const words = norm(p.claim).toLowerCase().replace(/[^a-zа-яё0-9\s]/gi, ' ').split(/\s+/).filter((w) => w.length >= 6);
+      const found = words.some((w) => text.includes(w.slice(0, 6)));
+      if (!found || status !== 200) failures++;
+      lines.push(
+        `- процедурный источник ${p.id}: HTTP ${status}, прочитано через ${via} (${text.length} симв.), утверждение ${found ? 'согласуется с живой страницей' : 'НЕ подтверждено живой страницей'} · ${p.url}`,
+      );
     } catch (e) {
+      failures++;
       lines.push(`- процедурный источник ${p.id}: ОШИБКА ${e.message} · ${p.url}`);
-      warnings++;
+    }
+    if (p.artifact && p.source_sha256) {
+      const actual = artifactHash(p.artifact);
+      const match = actual === p.source_sha256;
+      if (!match) failures++;
+      lines.push(
+        `- хеш артефакта ${p.id}: ${match ? 'совпадает' : 'НЕ СОВПАДАЕТ (в узле ' + p.source_sha256.slice(0, 16) + '…, фактически ' + String(actual).slice(0, 16) + '…)'} · ${p.artifact}`,
+      );
     }
   }
   lines.push('');

@@ -1,0 +1,23 @@
+строк: поставляемая 311, собранная 311
+
+--- строка 118 ---
+  поставляемая:         <div class="src"><a href="https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/" rel="nofollow noopener" target="_blank">sudact.ru</a> · сверено также: <a href="https:
+  из yaml:              <div class="src"><a href="https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/" rel="nofollow noopener" target="_blank">sudact.ru</a> · официальная публикация: <a hre
+
+--- строка 125 ---
+  поставляемая:         <div class="src"><a href="https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/" rel="nofollow noopener" target="_blank">sudact.ru</a> · сверено также: <a href="https:
+  из yaml:              <div class="src"><a href="https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/" rel="nofollow noopener" target="_blank">sudact.ru</a> · официальная публикация: <a hre
+
+--- строка 132 ---
+  поставляемая:         <div class="src"><a href="https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/" rel="nofollow noopener" target="_blank">sudact.ru</a> · сверено также: <a href="https:
+  из yaml:              <div class="src"><a href="https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/" rel="nofollow noopener" target="_blank">sudact.ru</a> · официальная публикация: <a hre
+
+--- строка 139 ---
+  поставляемая:         <div class="src"><a href="https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/" rel="nofollow noopener" target="_blank">sudact.ru</a> · сверено также: <a href="https:
+  из yaml:              <div class="src"><a href="https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/" rel="nofollow noopener" target="_blank">sudact.ru</a> · официальная публикация: <a hre
+
+--- строка 146 ---
+  поставляемая:         <div class="src"><a href="https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/" rel="nofollow noopener" target="_blank">sudact.ru</a> · сверено также: <a href="https:
+  из yaml:              <div class="src"><a href="https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/" rel="nofollow noopener" target="_blank">sudact.ru</a> · официальная публикация: <a hre
+
+всего различающихся строк: 5

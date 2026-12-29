@@ -72,10 +72,12 @@
     },
     "calendar": {
       "type": "object",
-      "description": "Данные для расчёта срока: официальные нерабочие праздничные дни.",
+      "description": "Данные для расчёта срока: официальные нерабочие дни.",
       "additionalProperties": false,
       "properties": {
-        "holidays": { "type": "array", "items": { "type": "string" }, "description": "Даты в формате ГГГГ-ММ-ДД." }
+        "source": { "type": "string", "description": "Файл с разобранным производственным календарём." },
+        "years": { "type": "array", "items": { "type": "string" }, "description": "Годы, покрытые календарём." },
+        "holidays": { "type": "array", "items": { "type": "string" }, "description": "Даты в формате ГГГГ-ММ-ДД (дополнительно к источнику)." }
       }
     },
     "input_checklist": { "type": "array", "items": { "type": "string" }, "description": "Что нужно от человека." },
@@ -149,7 +151,8 @@
         "additionalProperties": false,
         "properties": {
           "when": { "type": "string" },
-          "to": { "type": "string", "description": "id соседнего узла." }
+          "to": { "type": "string", "description": "id соседнего узла." },
+          "basis": { "type": "string", "description": "Правовое основание перехода: норма или пункт Пленума." }
         }
       }
     },

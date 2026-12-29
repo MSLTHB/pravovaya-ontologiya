@@ -2,9 +2,9 @@
 id: vozrazhenie-sudebnyj-prikaz
 title: "Возражение относительно исполнения судебного приказа"
 status: verified
-legal_basis: ["ГПК РФ ст. 128", "ГПК РФ ст. 129 ч. 1 и 2", "ГПК РФ ч. 3 ст. 107", "ППВС РФ № 62 п. 31, 32"]
+legal_basis: ["ГПК РФ ст. 128", "ГПК РФ ч. 3 ст. 107", "ГПК РФ ч. 2 и 3 ст. 108", "ГПК РФ ст. 129", "ППВС РФ № 62 п. 31–34"]
 checked_at: "2026-12-29"
-fields: [uchastok, sudya, fio, adres, nomer, data, ne_poluchen, poluchil, hranenie, vzyskatel, summa]
+fields: [uchastok, sudya, fio, adres, nomer, data, ne_poluchen, poluchil, hranenie, vzyskatel, summa, prichina, prilozheniya]
 ---
 
 Мировому судье судебного участка {{uchastok}}
@@ -24,12 +24,14 @@ fields: [uchastok, sudya, fio, adres, nomer, data, ne_poluchen, poluchil, hranen
 
 {{poluchil_line}}
 
-На основании изложенного, руководствуясь статьями 128 и 129 Гражданского процессуального
-кодекса Российской Федерации,
+На основании изложенного, руководствуясь статьями 107, 108, 128 и 129 Гражданского
+процессуального кодекса Российской Федерации,
 
 ПРОШУ:
 отменить судебный приказ № {{nomer}} от {{data}}, вынесенный мировым судьёй судебного
 участка {{uchastok}}.
+
+{{propusk_block}}
 
 Приложение: копия настоящего возражения по числу лиц, участвующих в деле.
 
