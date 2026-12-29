@@ -106,7 +106,7 @@ for (const file of files) {
   lines.push(`## Узел ${node.id} — ${node.title}`, '');
 
   for (const basis of node.legal_basis ?? []) {
-    const label = `${basis.act} ${basis.part ? `ст. ${basis.article} ч. ${basis.part}` : `ст./п. ${basis.article}`}`;
+    const label = basis.label ?? `${basis.act} ${basis.part ? `ст. ${basis.article} ч. ${basis.part}` : `ст./п. ${basis.article}`}`;
     checks++;
     const sources = OFFLINE
       ? []

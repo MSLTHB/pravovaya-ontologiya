@@ -1,4 +1,4 @@
-# Проверка ссылок и цитат · 2026-12-29T19:45:21
+# Проверка ссылок и цитат · 2026-12-29T19:53:14
 
 ## Узел povorot-ispolneniya-i-vozvrat — Возврат удержанного после отмены судебного приказа
 
@@ -7,7 +7,7 @@
 - основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/31d8ee4ca42e087b0f9ae1f745a11dd274b7a6dd/
 - перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-vii/statia-443/
 - артефакт: дословное совпадение · ontology/sources/gpk-443-consultant.md
-- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- официальная публикация: HTTP ошибка: The operation was aborted due to timeout · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
 - хеш артефакта: совпадает · ontology/sources/gpk-443-consultant.md
 - редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-29
 
@@ -25,7 +25,7 @@
 - основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/81209d2590f25280805d68974f1fd5d2295afa0a/
 - перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-vii/statia-444/
 - артефакт: дословное совпадение · ontology/sources/gpk-444-consultant.md
-- официальная публикация: HTTP ошибка: The operation was aborted due to timeout · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
 - хеш артефакта: совпадает · ontology/sources/gpk-444-consultant.md
 - редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-29
 
@@ -64,6 +64,41 @@
 - хеш артефакта: совпадает · ontology/sources/gpk-129-consultant.md
 - редакция по данным узла: в ред. Федерального закона от 26.10.2024 N 356-ФЗ · сверено: 2026-12-29
 
+### Определение СК по гражданским делам ВС РФ от 07.02.2023 № 16-КГ22-39-К4 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://legalacts.ru/sud/opredelenie-sudebnoi-kollegii-po-grazhdanskim-delam-verkhovnogo-suda-rossiiskoi-federatsii-ot-07022023-n-16-kg22-39-k4/
+- артефакт: дословное совпадение · ontology/sources/vs-16-kg22-39-k4-legalacts.md
+- хеш артефакта: совпадает · ontology/sources/vs-16-kg22-39-k4-legalacts.md
+- редакция по данным узла: дело № 16-КГ22-39-К4 · сверено: 2026-12-29
+
+### Определение СК по гражданским делам ВС РФ от 07.02.2023 № 16-КГ22-39-К4 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://legalacts.ru/sud/opredelenie-sudebnoi-kollegii-po-grazhdanskim-delam-verkhovnogo-suda-rossiiskoi-federatsii-ot-07022023-n-16-kg22-39-k4/
+- артефакт: дословное совпадение · ontology/sources/vs-16-kg22-39-k4-legalacts.md
+- хеш артефакта: совпадает · ontology/sources/vs-16-kg22-39-k4-legalacts.md
+- редакция по данным узла: дело № 16-КГ22-39-К4 · сверено: 2026-12-29
+
+### Определение СК по гражданским делам ВС РФ от 07.02.2023 № 16-КГ22-39-К4 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://legalacts.ru/sud/opredelenie-sudebnoi-kollegii-po-grazhdanskim-delam-verkhovnogo-suda-rossiiskoi-federatsii-ot-07022023-n-16-kg22-39-k4/
+- артефакт: дословное совпадение · ontology/sources/vs-16-kg22-39-k4-legalacts.md
+- хеш артефакта: совпадает · ontology/sources/vs-16-kg22-39-k4-legalacts.md
+- редакция по данным узла: дело № 16-КГ22-39-К4 · сверено: 2026-12-29
+
+### Разъяснение прокуратуры Хабаровского края от 01.12.2023 «Поворот исполнения решения в гражданском судопроизводстве» — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://epp.genproc.gov.ru/ru/proc_27/activity/legal-education/explain/e247095/
+- артефакт: дословное совпадение · ontology/sources/prokuratura-habarovsk-povorot-srok.md
+- хеш артефакта: совпадает · ontology/sources/prokuratura-habarovsk-povorot-srok.md
+- редакция по данным узла: официальное разъяснение органа прокуратуры · сверено: 2026-12-29
+
+### ГК РФ ст. 196 ч. 1 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_5142/2dd3d0a52b1ab6e77f6f0bfeb85d98c14fd738da/
+- артефакт: дословное совпадение · ontology/sources/gk-196-consultant.md
+- хеш артефакта: совпадает · ontology/sources/gk-196-consultant.md
+- редакция по данным узла: в ред. Федерального закона от 07.05.2013 N 100-ФЗ (ред. от 10.06.2026) · сверено: 2026-12-29
+
 
 ## Узел sudebnyj-prikaz-otmena — Отмена судебного приказа
 
@@ -72,7 +107,7 @@
 - основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/9004fef869942e262be4e2563e1d059f1f03fca3/
 - перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-ii/podrazdel-i/glava-11/statia-128/
 - артефакт: дословное совпадение · ontology/sources/gpk-128-consultant.md
-- официальная публикация: HTTP ошибка: The operation was aborted due to timeout · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
 - хеш артефакта: совпадает · ontology/sources/gpk-128-consultant.md
 - редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-29
 
@@ -107,7 +142,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
@@ -174,7 +209,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 

@@ -30,6 +30,7 @@ function fieldLabel(def) {
 }
 
 function legalHeading(item) {
+  if (item.label) return esc(item.label);
   const isPlenum = /Пленума/i.test(item.act);
   const unit = isPlenum ? 'п.' : 'ст.';
   const part = item.part ? ` ч. ${esc(item.part)}` : '';
@@ -91,6 +92,9 @@ function build(node, templateText, calendar, allNodes) {
   // Узел может поддерживать заявление о восстановлении пропущенного срока (чекбокс srok_propushchen).
   const hasSrok = (node.field_defs ?? []).some((f) => f.id === 'srok_propushchen');
   const audited = node.audit?.status === 'approved';
+  // Текст карточки для заявлений, для которых закон не устанавливает срока. Можно задать в узле
+  // (deadline.no_term_note), чтобы отразить судебную практику (поворот исполнения и исковая давность).
+  const noTermNote = deadline.no_term_note ?? 'Закон не устанавливает срока для этого заявления: оно подаётся после отмены приказа и рассматривается в судебном заседании (часть 2 статьи 444 ГПК РФ).';
   const optional = (node.field_defs ?? []).filter((f) => f.required === false).map((f) => f.id);
   // Денежные поля определяем по типу поля, а не по имени: иначе суммы вроде «удержано»
   // попадают в документ неформатированными (замечание аудита Х1).
@@ -143,7 +147,7 @@ ${renderProcedural(node)}
 ${steps}
     </ol>
     <div class="legal-card">
-      <h4>${hasTerm ? `Срок: ${esc(deadline.term)}` : 'Срок: закон его не устанавливает'}</h4>
+      <h4>${esc(deadline.title ?? (hasTerm ? `Срок: ${deadline.term}` : 'Срок: закон его не устанавливает'))}</h4>
       <div>${hasTerm ? 'Начало отсчёта' : 'Когда подаётся'}: ${esc(deadline.from)}</div>
       <div class="muted" style="margin-top:6px">${hasTerm ? 'Если срок пропущен' : 'Что важно учесть'}: ${esc(deadline.miss_consequence)}</div>
       ${hasTerm ? `<div class="muted" style="margin-top:6px">Срок считается по производственному календарю (${coveredYears.join(', ')}).</div>` : ''}
@@ -170,7 +174,7 @@ ${fields}
       </form>
       <div>
         <div class="doc" id="doc">Заполните поля — документ появится здесь.</div>
-        ${hasTerm ? '<div class="legal-card term-card" style="margin-top:12px"><h4>Срок по вашим данным</h4><div id="term" class="muted">Укажите дату, от которой считать срок.</div></div>' : '<div class="legal-card term-card" style="margin-top:12px"><h4>Срок</h4><div class="muted">Закон не устанавливает срока для этого заявления: оно подаётся после отмены приказа и рассматривается в судебном заседании (часть 2 статьи 444 ГПК РФ).</div></div>'}
+        ${hasTerm ? '<div class="legal-card term-card" style="margin-top:12px"><h4>Срок по вашим данным</h4><div id="term" class="muted">Укажите дату, от которой считать срок.</div></div>' : `<div class="legal-card term-card" style="margin-top:12px"><h4>Срок</h4><div class="muted">${esc(noTermNote)}</div></div>`}
         <div class="cta" style="margin-top:12px">
           <div class="label">Реклама · здесь будет партнёрская ссылка</div>
           <div class="muted" style="margin-top:6px">${esc(node.cpa_trigger?.offer ?? '')}. Показывается только после готового документа и только как предложение проверить сложный случай.</div>
