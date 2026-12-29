@@ -1,7 +1,23 @@
 // Общая оболочка сайта: стили, шапка с меню, подвал, хлебные крошки, карточки узлов.
 // Используется сборкой главной, каталога, служебных страниц и страниц узлов — чтобы сайт был
 // одним целым, а не набором отдельных файлов.
-export const SITE = process.env.SITE_URL ?? 'https://mslthb.github.io/pravovaya-ontologiya';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Адрес сайта: переменная окружения SITE_URL, иначе site.config.json.
+// Молчаливой подстановки нет — без адреса сборка падает, чтобы canonical и sitemap
+// не оказались случайно на чужом домене.
+function resolveSiteUrl() {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '');
+  const cfg = join(process.cwd(), 'site.config.json');
+  if (existsSync(cfg)) {
+    const value = JSON.parse(readFileSync(cfg, 'utf8')).siteUrl;
+    if (value) return String(value).replace(/\/+$/, '');
+  }
+  throw new Error('не задан адрес сайта: укажите SITE_URL или siteUrl в site.config.json');
+}
+
+export const SITE = resolveSiteUrl();
 export const REPO = 'https://github.com/MSLTHB/pravovaya-ontologiya';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

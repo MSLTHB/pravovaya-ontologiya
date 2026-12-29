@@ -142,7 +142,12 @@ export class Cdp {
           { expression, returnByValue: true, awaitPromise: true },
           sessionId,
         );
-        if (res.exceptionDetails) throw new Error(res.exceptionDetails.text ?? 'ошибка в странице');
+        if (res.exceptionDetails) {
+          const d = res.exceptionDetails;
+          throw new Error(
+            d.exception?.description ?? d.text ?? 'ошибка в странице',
+          );
+        }
         return res.result?.value;
       },
       content: async () => {

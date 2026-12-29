@@ -86,6 +86,9 @@ function build(node, templateText, calendar, allNodes) {
   const hasIsk = (node.field_defs ?? []).some((f) => f.id === 'isk_podan');
   const audited = node.audit?.status === 'approved';
   const optional = (node.field_defs ?? []).filter((f) => f.required === false).map((f) => f.id);
+  // Денежные поля определяем по типу поля, а не по имени: иначе суммы вроде «удержано»
+  // попадают в документ неформатированными (замечание аудита Х1).
+  const moneyFields = (node.field_defs ?? []).filter((f) => f.type === 'money').map((f) => f.id);
   const coveredYears = (node.calendar?.years ?? []).map(String);
   const calDates = (calendar?.dates ?? []).filter((d) => coveredYears.some((y) => d.startsWith(y)));
 
@@ -161,7 +164,7 @@ ${fields}
       </form>
       <div>
         <div class="doc" id="doc">Заполните поля — документ появится здесь.</div>
-        ${hasTerm ? '<div class="legal-card term-card" style="margin-top:12px"><h4>Срок по вашим данным</h4><div id="term" class="muted">Укажите дату, от которой считать срок.</div></div>' : '<div class="legal-card term-card" style="margin-top:12px"><h4>Срок</h4><div class="muted">Закон не устанавливает срока для этого заявления: подать можно, пока не истёк общий срок на защиту права. Заявление рассматривается в судебном заседании.</div></div>'}
+        ${hasTerm ? '<div class="legal-card term-card" style="margin-top:12px"><h4>Срок по вашим данным</h4><div id="term" class="muted">Укажите дату, от которой считать срок.</div></div>' : '<div class="legal-card term-card" style="margin-top:12px"><h4>Срок</h4><div class="muted">Закон не устанавливает срока для этого заявления: оно подаётся после отмены приказа и рассматривается в судебном заседании (часть 2 статьи 444 ГПК РФ).</div></div>'}
         <div class="cta" style="margin-top:12px">
           <div class="label">Реклама · здесь будет партнёрская ссылка</div>
           <div class="muted" style="margin-top:6px">${esc(node.cpa_trigger?.offer ?? '')}. Показывается только после готового документа и только как предложение проверить сложный случай.</div>
@@ -184,6 +187,7 @@ ${related(allNodes, node.id)}
   var CAL_YEARS = ${JSON.stringify(coveredYears)};
   var HOLIDAYS = new Set(CAL_DATES);
   var OPTIONAL = new Set(${JSON.stringify(optional)});
+  var MONEY_FIELDS = new Set(${JSON.stringify(moneyFields)});
   var form = document.getElementById('f');
   var doc = document.getElementById('doc');
   var printBtn = document.getElementById('print');
@@ -262,15 +266,9 @@ ${related(allNodes, node.id)}
 
   function iskLine(data){
     if (!HAS_ISK) return '';
-    if (data.isk_podan){
-      return 'Мне известно, что по требованию взыскателя возбуждено исковое производство. Согласно пункту 35\\n' +
-        'Постановления Пленума Верховного Суда РФ от 27.12.2016 № 62 в этом случае поворот исполнения\\n' +
-        'судебного приказа не допускается, а удержанные суммы подлежат учёту при рассмотрении искового\\n' +
-        'заявления. Заявление подаётся с учётом этого обстоятельства.';
-    }
     return 'На момент подачи настоящего заявления производство по делу на основании поданного взыскателем\\n' +
-      'искового заявления не возбуждено (условие пункта 35 Постановления Пленума Верховного Суда РФ\\n' +
-      'от 27.12.2016 № 62 соблюдено).';
+      'искового заявления не возбуждено: это условие пункта 35 Постановления Пленума Верховного Суда РФ\\n' +
+      'от 27.12.2016 № 62 соблюдено. Условие проверяется судом также при рассмотрении заявления.';
   }
 
   function fill(data){
@@ -280,7 +278,11 @@ ${related(allNodes, node.id)}
       if (key === 'propusk_block') return propuskBlock(info, data);
       if (key === 'isk_line') return iskLine(data);
       var v = data[key];
-      if (key === 'summa') return money(v) || (OPTIONAL.has(key) ? '' : '___');
+      if (MONEY_FIELDS.has(key)) {
+        // Деньги форматируем по типу поля; слова и мусор не превращаем в сумму.
+        var formatted = money(v);
+        return formatted || (OPTIONAL.has(key) ? '' : '___');
+      }
       // Любая дата в формате ГГГГ-ММ-ДД печатается по-русски: поля могут называться по-разному
       // (data, data_otmeny, poluchil, hranenie и т. д.).
       if (typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(v.trim())) return fmt(v.trim());
@@ -323,6 +325,15 @@ ${related(allNodes, node.id)}
     var data = Object.fromEntries(new FormData(form).entries());
     if (form.elements.ne_poluchen && !form.elements.ne_poluchen.checked) data.ne_poluchen = '';
     var info = termInfo(data);
+    // По иску взыскателя возбуждено производство: поворот исполнения не допускается (п. 35 ППВС № 62),
+    // поэтому документ не формируем, а объясняем, что делать (замечание аудита Х2).
+    if (HAS_ISK && form.elements.isk_podan && form.elements.isk_podan.checked){
+      doc.textContent = 'Документ не сформирован: пока по иску взыскателя возбуждено производство, поворот исполнения судебного приказа не допускается (пункт 35 Постановления Пленума Верховного Суда РФ от 27.12.2016 № 62). Удержанные суммы учитываются в исковом деле — заявите об этом суду, рассматривающему иск.';
+      built = false;
+      printBtn.disabled = true;
+      if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Если иск принят к производству, поворот не допускается. Снимите отметку, если иск возвращён, оставлен без движения или производство по нему прекращено.</span>';
+      return;
+    }
     // Срок пропущен: без причины и приложений документ в суд отдавать нельзя.
     if (HAS_PROPUSK && info && info.expired){
       var missing = [];

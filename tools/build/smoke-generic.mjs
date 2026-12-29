@@ -57,9 +57,31 @@ const result = await page.evalJs(`(() => {
   f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   const second = document.getElementById('doc').textContent;
 
+  // Третий проход: денежные поля получают слова вместо цифр — в документ они попасть не должны.
+  const moneyInputs = [...f.elements].filter((el) => el.name && el.inputMode === 'decimal');
+  for (const el of moneyInputs) set(el, 'пятьдесят тысяч');
+  f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  const third = document.getElementById('doc').textContent;
+
+  // Четвёртый проход: если у узла есть отметка-запрет (например, «по иску возбуждено производство»),
+  // документ не должен формироваться.
+  let blocked = null;
+  const blocker = f.elements.isk_podan;
+  if (blocker) {
+    if (f.elements.summa) set(f.elements.summa, '58400,50');
+    if (f.elements.uderzhano) set(f.elements.uderzhano, '12300');
+    blocker.checked = true;
+    blocker.dispatchEvent(new Event('change', { bubbles: true }));
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    blocked = document.getElementById('doc').textContent;
+  }
+
   return {
     doc: first,
     docOptionalEmpty: second,
+    docWordsInMoney: third,
+    docBlocked: blocked,
+    moneyFieldCount: moneyInputs.length,
     term: document.getElementById('term')?.textContent ?? '',
     pageText: document.body.innerText,
     filled,
@@ -100,6 +122,8 @@ const checks = [
   ['правило печати есть', css.includes('@media print')],
   ['при пустых необязательных датах нет следов подстановки', !/мной\s*\./.test(result.docOptionalEmpty ?? '')],
   ['и нет незаполненных переменных', !/\{\{/.test(result.docOptionalEmpty ?? '')],
+  ['слова в денежных полях не попадают в документ', (result.moneyFieldCount ?? 0) > 0 && !/пятьдесят тысяч/.test(result.docWordsInMoney ?? '')],
+  ['отметка-запрет блокирует формирование документа', result.docBlocked === null || /не сформирован/.test(result.docBlocked ?? '')],
 ];
 
 let failed = 0;

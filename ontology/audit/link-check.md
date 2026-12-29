@@ -1,4 +1,4 @@
-# Проверка ссылок и цитат · 2026-12-29T12:58:37
+# Проверка ссылок и цитат · 2026-12-29T17:43:02
 
 ## Узел povorot-ispolneniya-i-vozvrat — Возврат удержанного после отмены судебного приказа
 
@@ -37,14 +37,32 @@
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
-### ГПК РФ ст. 445 ч. 3 — ПОДТВЕРЖДЕНА
+### ГПК РФ ст. 439 ч. 1 — ПОДТВЕРЖДЕНА
 
-- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/abc1c771fb1b26024e2045539b68f5653039fe15/
-- перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-vii/statia-445/
-- артефакт: дословное совпадение · ontology/sources/gpk-445-consultant.md
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/f966e13a0ea402aa2aebad113436d52ecfefa22b/
+- перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-vii/statia-439/
+- артефакт: дословное совпадение · ontology/sources/gpk-439-consultant.md
 - официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
-- хеш артефакта: совпадает · ontology/sources/gpk-445-consultant.md
+- хеш артефакта: совпадает · ontology/sources/gpk-439-consultant.md
 - редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-29
+
+### ГПК РФ ст. 439 ч. 3 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/f966e13a0ea402aa2aebad113436d52ecfefa22b/
+- перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-vii/statia-439/
+- артефакт: дословное совпадение · ontology/sources/gpk-439-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-439-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-29
+
+### ГПК РФ ст. 129 ч. 3 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/fd3336defa264ba3f3adb30a5f7d9b21017a6ca2/
+- перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-ii/podrazdel-i/glava-11/statia-129/
+- артефакт: дословное совпадение · ontology/sources/gpk-129-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-129-consultant.md
+- редакция по данным узла: в ред. Федерального закона от 26.10.2024 N 356-ФЗ · сверено: 2026-12-29
 
 
 ## Узел sudebnyj-prikaz-otmena — Отмена судебного приказа
@@ -89,7 +107,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
@@ -165,7 +183,7 @@
 - основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/a4c4b072c3feba1662961f6301e988f6b4539b28/
 - перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-ii/podrazdel-i/glava-11/statia-123/
 - артефакт: дословное совпадение · ontology/sources/gpk-123-consultant.md
-- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- официальная публикация: HTTP ошибка: The operation was aborted due to timeout · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
 - хеш артефакта: совпадает · ontology/sources/gpk-123-consultant.md
 - редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-29
 
@@ -177,7 +195,7 @@
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
-- процедурный источник gosuslugi-filing: HTTP 200, прочитано через браузер (1433 симв.), утверждение согласуется с живой страницей · https://www.gosuslugi.ru/help/faq/apply_court/2003202327
+- процедурный источник gosuslugi-filing: HTTP 200, прочитано через браузер (3489 симв.), утверждение согласуется с живой страницей · https://www.gosuslugi.ru/help/faq/apply_court/2003202327
 - хеш артефакта gosuslugi-filing: совпадает · ontology/sources/gosuslugi-osparivanie-prikaza.md
 
 ## Узел sudebnyj-prikaz-vosstanovlenie-sroka — Восстановление срока на возражения по судебному приказу
@@ -232,7 +250,7 @@
 - основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/abaac973fe4a701d09359875f02b25d806b40b80/
 - перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-i/glava-9/statia-112/
 - артефакт: дословное совпадение · ontology/sources/gpk-112-consultant.md
-- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- официальная публикация: HTTP ошибка: The operation was aborted due to timeout · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
 - хеш артефакта: совпадает · ontology/sources/gpk-112-consultant.md
 - редакция по данным узла: в ред. Федерального закона от 01.04.2025 N 49-ФЗ · сверено: 2026-12-29
 
@@ -249,7 +267,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
