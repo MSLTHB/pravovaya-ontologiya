@@ -4,7 +4,7 @@ title: "Жалоба на постановление (действия, безд
 status: verified
 legal_basis: ["ФЗ-229 ст. 121", "ФЗ-229 ст. 122", "ФЗ-229 ст. 123", "ФЗ-229 ст. 124", "ФЗ-229 ст. 125", "ФЗ-229 ст. 126"]
 checked_at: "2026-12-29"
-fields: [komu, pristav, nomer_ip, data_akta, data_uznal, sushchestvo, trebovaniya, srok_propushchen, prichina, prilozheniya, fio, adres]
+fields: [komu, pristav, nomer_ip, data_akta, data_uznal, ne_izveshchen, sushchestvo, trebovaniya, srok_propushchen, prichina, prilozheniya, fio, adres]
 ---
 
 {{komu}}
@@ -20,7 +20,7 @@ fields: [komu, pristav, nomer_ip, data_akta, data_uznal, sushchestvo, trebovaniy
 Что обжалую и в чём нарушение:
 {{sushchestvo}}
 
-О нарушении мне стало известно {{data_uznal}}.
+{{izvestie_line}}
 
 В силу части 1 статьи 121 Федерального закона от 02.10.2007 № 229-ФЗ «Об исполнительном производстве» постановления судебного пристава-исполнителя, его действия (бездействие) по исполнению исполнительного документа могут быть обжалованы сторонами исполнительного производства, иными лицами, чьи права и интересы нарушены такими действиями (бездействием), в порядке подчинённости и оспорены в суде.
 

@@ -99,6 +99,20 @@ const result = await page.evalJs(`(() => {
     srokBox.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  // Шестой проход: узел ФЗ-229 (чекбокс ne_izveshchen) — два основания начала срока по ст. 122.
+  let neIzvDoc = null;
+  let neIzvPresent = false;
+  const izvBox = f.elements.ne_izveshchen;
+  if (izvBox) {
+    neIzvPresent = true;
+    izvBox.checked = true;
+    izvBox.dispatchEvent(new Event('change', { bubbles: true }));
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    neIzvDoc = document.getElementById('doc').textContent;
+    izvBox.checked = false;
+    izvBox.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
   return {
     doc: first,
     docOptionalEmpty: second,
@@ -107,6 +121,8 @@ const result = await page.evalJs(`(() => {
     srokBlocked,
     srokDoc,
     srokPresent,
+    neIzvDoc,
+    neIzvPresent,
     moneyFieldCount: moneyInputs.length,
     term: termFirst,
     pageText: document.body.innerText,
@@ -152,6 +168,8 @@ const checks = [
   ['отметка-запрет блокирует формирование документа', result.docBlocked === null || /не сформирован/.test(result.docBlocked ?? '')],
   ['пропущенный срок без причины блокирует документ', !result.srokPresent || /не сформирован/.test(result.srokBlocked ?? '')],
   ['с причиной появляется ходатайство о восстановлении срока', !result.srokPresent || /восстановить/.test(result.srokDoc ?? '')],
+  ['без отметки о неизвещении основание срока — день постановления/действия', !result.neIzvPresent || /вынесено \(действие совершено\)/.test(result.doc ?? '')],
+  ['отметка «не извещали» меняет основание срока на день, когда узнал', !result.neIzvPresent || /стало известно/.test(result.neIzvDoc ?? '')],
 ];
 
 let failed = 0;

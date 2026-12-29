@@ -37,8 +37,9 @@
         "required": ["act", "article", "quote", "source_url", "checked_at"],
         "additionalProperties": false,
         "properties": {
-          "act": { "type": "string", "description": "Например, «ГПК РФ»." },
-          "article": { "type": "string" },
+          "act": { "type": "string", "description": "Например, «ГПК РФ» или судебный акт (определение ВС РФ)." },
+          "label": { "type": "string", "description": "Необязательный заголовок карточки нормы (для судебных актов и разъяснений — вместо «акт, ст. N»)." },
+          "article": { "type": ["string", "null"], "description": "Номер статьи, пункта или null — для судебных актов без статьи." },
           "part": { "type": ["string", "null"], "description": "null, если статья не делится на части." },
           "edition": { "type": "string", "description": "Редакция, в которой сверено." },
           "quote": { "type": "string", "description": "Дословная цитата из источника." },
@@ -122,9 +123,12 @@
         "properties": {
           "what": { "type": "string" },
           "term": { "type": "string", "description": "Например, «10 дней»." },
+          "title": { "type": "string", "description": "Необязательный заголовок карточки срока (заменяет «Срок: …»)." },
           "from": { "type": "string", "description": "С какого момента считается." },
           "start_field": { "type": "string", "description": "id поля формы, от которого считается срок (по умолчанию — дата получения приказа)." },
           "count": { "enum": ["working", "calendar"], "description": "Как считать дни: по рабочим (ч. 3 ст. 107 ГПК РФ) или календарным. Календарный расчёт даёт более ранний срок — безопаснее." },
+          "how": { "type": "string", "description": "Пояснение к расчёту срока на странице (например, ч. 2 и 3 ст. 15 ФЗ-229). Заменяет типовую подпись про ГПК РФ." },
+          "no_term_note": { "type": "string", "description": "Текст карточки срока для узлов, где закон срока не устанавливает (например, практика по исковой давности)." },
           "miss_consequence": { "type": "string" },
           "branch": { "type": ["string", "null"], "description": "Узел, куда идти при пропуске срока." }
         }

@@ -88,6 +88,8 @@ function build(node, templateText, calendar, allNodes) {
     : 'Считаем по рабочим дням: отсчёт со следующего дня, нерабочие дни (выходные и праздничные по производственному календарю) в срок не включаются (ч. 3 ст. 107 ГПК РФ). Если последний день — нерабочий, срок переходит на следующий рабочий день (ч. 2 ст. 108 ГПК РФ). Документы, сданные в почту до 24:00 последнего дня, считаются поданными в срок (ч. 3 ст. 108 ГПК РФ).');
   const hasPropuskBlock = body.includes('{{propusk_block}}');
   const hasNePoluchen = (node.field_defs ?? []).some((f) => f.id === 'ne_poluchen');
+  // Узел может уточнять, извещали ли заявителя о времени и месте действий (ст. 122 ФЗ-229).
+  const hasNeIzveshchen = (node.field_defs ?? []).some((f) => f.id === 'ne_izveshchen');
   const hasIsk = (node.field_defs ?? []).some((f) => f.id === 'isk_podan');
   // Узел может поддерживать заявление о восстановлении пропущенного срока (чекбокс srok_propushchen).
   const hasSrok = (node.field_defs ?? []).some((f) => f.id === 'srok_propushchen');
@@ -193,6 +195,7 @@ ${related(allNodes, node.id)}
   var COUNT_HOW = ${JSON.stringify(countHow)};
   var HAS_PROPUSK = ${hasPropuskBlock ? 'true' : 'false'};
   var HAS_NE_POLUCHEN = ${hasNePoluchen ? 'true' : 'false'};
+  var HAS_NE_IZVESHCHEN = ${hasNeIzveshchen ? 'true' : 'false'};
   var HAS_ISK = ${hasIsk ? 'true' : 'false'};
   var HAS_SROK = ${hasSrok ? 'true' : 'false'};
   var CAL_DATES = ${JSON.stringify(calDates)};
@@ -265,6 +268,15 @@ ${related(allNodes, node.id)}
     };
   }
 
+  function izvestieLine(data){
+    // Основание начала срока по ст. 122 ФЗ-229 разное: для извещённого лица — день вынесения
+    // постановления или совершения действия, для неизвещённого — день, когда узнал (замечание аудита Х1).
+    if (!data.data_uznal) return '';
+    if (HAS_NE_IZVESHCHEN && data.ne_izveshchen)
+      return 'О нарушении мне стало известно ' + fmt(data.data_uznal) + '; срок исчисляю со дня, когда я узнал (ст. 122 ФЗ-229).';
+    return 'Обжалуемое постановление вынесено (действие совершено) ' + fmt(data.data_uznal) + '; срок исчисляю со дня его вынесения (совершения действия) (ст. 122 ФЗ-229).';
+  }
+
   function propuskBlock(info, data){
     if (!info || !info.expired) return '';
     var prichina = data.prichina && String(data.prichina).trim() ? String(data.prichina).trim() : '___';
@@ -289,7 +301,7 @@ ${related(allNodes, node.id)}
     return 'Одновременно прошу восстановить пропущенный срок обжалования. Причина пропуска: ' + prichina + '.\\n' +
       'В силу пункта 2 части 1 статьи 125 Федерального закона от 02.10.2007 № 229-ФЗ «Об исполнительном\\n' +
       'производстве» несоблюдение срока обжалования не препятствует рассмотрению жалобы, если заявлено\\n' +
-      'ходатайство о восстановлении пропущенного срока.\\n';
+      'ходатайство о восстановлении пропущенного срока и оно не отклонено.\\n';
   }
 
   function aktaLine(data){
@@ -305,6 +317,7 @@ ${related(allNodes, node.id)}
       if (key === 'propusk_block') return propuskBlock(info, data);
       if (key === 'isk_line') return iskLine(data);
       if (key === 'srok_block') return srokBlock(data);
+      if (key === 'izvestie_line') return izvestieLine(data);
       if (key === 'akta_line') return aktaLine(data);
       var v = data[key];
       if (MONEY_FIELDS.has(key)) {
