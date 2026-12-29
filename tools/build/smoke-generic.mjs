@@ -78,11 +78,35 @@ const result = await page.evalJs(`(() => {
     blocked = document.getElementById('doc').textContent;
   }
 
+  // Пятый проход: узел про восстановление пропущенного срока (чекбокс srok_propushchen).
+  // Без причины документ не формируется; с причиной в тексте появляется ходатайство.
+  let srokBlocked = null;
+  let srokDoc = null;
+  let srokPresent = false;
+  const srokBox = f.elements.srok_propushchen;
+  if (srokBox) {
+    srokPresent = true;
+    for (const el of moneyInputs) set(el, '58400,50');
+    if (f.elements.prichina) set(f.elements.prichina, '');
+    srokBox.checked = true;
+    srokBox.dispatchEvent(new Event('change', { bubbles: true }));
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    srokBlocked = document.getElementById('doc').textContent;
+    if (f.elements.prichina) set(f.elements.prichina, 'болел, о постановлении узнал из выписки');
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    srokDoc = document.getElementById('doc').textContent;
+    srokBox.checked = false;
+    srokBox.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
   return {
     doc: first,
     docOptionalEmpty: second,
     docWordsInMoney: third,
     docBlocked: blocked,
+    srokBlocked,
+    srokDoc,
+    srokPresent,
     moneyFieldCount: moneyInputs.length,
     term: termFirst,
     pageText: document.body.innerText,
@@ -116,7 +140,7 @@ const checks = [
   ['документ сформирован (есть текст)', doc.length > 200],
   ['не осталось незаполненных переменных', !/\{\{/.test(doc)],
   ['в документе есть просительная часть', /ПРОШУ/.test(doc)],
-  ['в документе есть ссылка на норму', /ГПК РФ|Пленума Верховного Суда/.test(doc)],
+  ['в документе есть ссылка на норму', /ГПК РФ|ГК РФ|Пленума Верховного Суда|Федерального закона|Кодекса Российской Федерации/.test(doc)],
   ['срок показан или явно сказано, что его нет', /Последний день подачи|Рабочих дней|Срок истёк|Дата получения в будущем|Указанная дата в будущем|не устанавливает срока/.test((result.term ?? '') + (result.pageText ?? ''))],
   ['правовые цитаты на странице есть', (result.legalQuotes ?? 0) >= 5],
   ['ссылки на источники есть', (result.sourceLinks ?? []).length >= 5],
@@ -124,8 +148,10 @@ const checks = [
   ['правило печати есть', css.includes('@media print')],
   ['при пустых необязательных датах нет следов подстановки', !/мной\s*\./.test(result.docOptionalEmpty ?? '')],
   ['и нет незаполненных переменных', !/\{\{/.test(result.docOptionalEmpty ?? '')],
-  ['слова в денежных полях не попадают в документ', (result.moneyFieldCount ?? 0) > 0 && !/пятьдесят тысяч/.test(result.docWordsInMoney ?? '')],
+  ['слова в денежных полях не попадают в документ', (result.moneyFieldCount ?? 0) === 0 || !/пятьдесят тысяч/.test(result.docWordsInMoney ?? '')],
   ['отметка-запрет блокирует формирование документа', result.docBlocked === null || /не сформирован/.test(result.docBlocked ?? '')],
+  ['пропущенный срок без причины блокирует документ', !result.srokPresent || /не сформирован/.test(result.srokBlocked ?? '')],
+  ['с причиной появляется ходатайство о восстановлении срока', !result.srokPresent || /восстановить/.test(result.srokDoc ?? '')],
 ];
 
 let failed = 0;

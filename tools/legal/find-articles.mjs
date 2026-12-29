@@ -9,6 +9,17 @@ const indexes = [
   ['sudact-gpk', 'https://sudact.ru/law/gpk-rf/'],
 ];
 
+// Можно указать свои оглавления: --index <url> [--index <url> ...]
+for (let i = 2; i < process.argv.length; i++) {
+  if (process.argv[i] === '--index' && process.argv[i + 1]) {
+    try {
+      const u = new URL(process.argv[i + 1]);
+      indexes.length = 0;
+      indexes.push([u.hostname.replace(/^www\./, ''), process.argv[i + 1]]);
+    } catch { /* некорректный адрес — игнорируем */ }
+  }
+}
+
 // Что искать в оглавлении: по умолчанию статьи о приказном производстве,
 // можно передать свой шаблон аргументом: node find-articles.mjs <out> "Статья 10[0-9]"
 const pattern = process.argv[3] ?? 'Статья\\s*(12[0-9]|130)\\b';

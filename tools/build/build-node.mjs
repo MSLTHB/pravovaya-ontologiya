@@ -81,9 +81,15 @@ function build(node, templateText, calendar, allNodes) {
   const startField = deadline.start_field ?? '';
   // Как считать дни: рабочими (по умолчанию, ч. 3 ст. 107 ГПК РФ) или календарными.
   const countMode = deadline.count === 'calendar' ? 'calendar' : 'working';
+  // Пояснение к расчёту срока можно задать в узле (deadline.how): у ФЗ-229 свои правила (ст. 15–16).
+  const countHow = deadline.how ?? (countMode === 'calendar'
+    ? 'Считаем календарными днями: там, где закон не связывает течение срока с рабочими днями, безопаснее считать календарно — так срок наступает раньше, и опоздать сложнее.'
+    : 'Считаем по рабочим дням: отсчёт со следующего дня, нерабочие дни (выходные и праздничные по производственному календарю) в срок не включаются (ч. 3 ст. 107 ГПК РФ). Если последний день — нерабочий, срок переходит на следующий рабочий день (ч. 2 ст. 108 ГПК РФ). Документы, сданные в почту до 24:00 последнего дня, считаются поданными в срок (ч. 3 ст. 108 ГПК РФ).');
   const hasPropuskBlock = body.includes('{{propusk_block}}');
   const hasNePoluchen = (node.field_defs ?? []).some((f) => f.id === 'ne_poluchen');
   const hasIsk = (node.field_defs ?? []).some((f) => f.id === 'isk_podan');
+  // Узел может поддерживать заявление о восстановлении пропущенного срока (чекбокс srok_propushchen).
+  const hasSrok = (node.field_defs ?? []).some((f) => f.id === 'srok_propushchen');
   const audited = node.audit?.status === 'approved';
   const optional = (node.field_defs ?? []).filter((f) => f.required === false).map((f) => f.id);
   // Денежные поля определяем по типу поля, а не по имени: иначе суммы вроде «удержано»
@@ -180,9 +186,11 @@ ${related(allNodes, node.id)}
   var DAYS = ${days};
   var START_FIELD = ${JSON.stringify(startField)};
   var COUNT_MODE = ${JSON.stringify(countMode)};
+  var COUNT_HOW = ${JSON.stringify(countHow)};
   var HAS_PROPUSK = ${hasPropuskBlock ? 'true' : 'false'};
   var HAS_NE_POLUCHEN = ${hasNePoluchen ? 'true' : 'false'};
   var HAS_ISK = ${hasIsk ? 'true' : 'false'};
+  var HAS_SROK = ${hasSrok ? 'true' : 'false'};
   var CAL_DATES = ${JSON.stringify(calDates)};
   var CAL_YEARS = ${JSON.stringify(coveredYears)};
   var HOLIDAYS = new Set(CAL_DATES);
@@ -271,12 +279,29 @@ ${related(allNodes, node.id)}
       'от 27.12.2016 № 62 соблюдено. Условие проверяется судом также при рассмотрении заявления.';
   }
 
+  function srokBlock(data){
+    if (!HAS_SROK || !data.srok_propushchen) return '';
+    var prichina = data.prichina && String(data.prichina).trim() ? String(data.prichina).trim() : '___';
+    return 'Одновременно прошу восстановить пропущенный срок обжалования. Причина пропуска: ' + prichina + '.\\n' +
+      'В силу пункта 2 части 1 статьи 125 Федерального закона от 02.10.2007 № 229-ФЗ «Об исполнительном\\n' +
+      'производстве» несоблюдение срока обжалования не препятствует рассмотрению жалобы, если заявлено\\n' +
+      'ходатайство о восстановлении пропущенного срока.\\n';
+  }
+
+  function aktaLine(data){
+    // Дата обжалуемого постановления (действия) необязательна: если её нет — строка исчезает целиком.
+    if (!data.data_akta || !String(data.data_akta).trim()) return '';
+    return ' Обжалуемое постановление (действие) датировано ' + fmt(data.data_akta) + '.';
+  }
+
   function fill(data){
     var info = termInfo(data);
     var out = TEMPLATE.replace(/\\{\\{(\\w+)\\}\\}/g, function(_, key){
       if (key === 'poluchil_line') return receiptLine(data);
       if (key === 'propusk_block') return propuskBlock(info, data);
       if (key === 'isk_line') return iskLine(data);
+      if (key === 'srok_block') return srokBlock(data);
+      if (key === 'akta_line') return aktaLine(data);
       var v = data[key];
       if (MONEY_FIELDS.has(key)) {
         // Деньги форматируем по типу поля; слова и мусор не превращаем в сумму.
@@ -314,9 +339,7 @@ ${related(allNodes, node.id)}
       head = head.replace('Последний день подачи по вашим данным:', 'Предварительно — последний день подачи по вашим данным:') +
         '<div style="color:var(--warn)">Производственный календарь не покрывает часть периода (' + CAL_YEARS.join(', ') + ') или не загружен: срок может быть позже. Сверьте по официальному производственному календарю.</div>';
     }
-    var how = COUNT_MODE === 'calendar'
-      ? 'Считаем календарными днями: там, где закон не связывает течение срока с рабочими днями, безопаснее считать календарно — так срок наступает раньше, и опоздать сложнее.'
-      : 'Считаем по рабочим дням: отсчёт со следующего дня, нерабочие дни (выходные и праздничные по производственному календарю) в срок не включаются (ч. 3 ст. 107 ГПК РФ). Если последний день — нерабочий, срок переходит на следующий рабочий день (ч. 2 ст. 108 ГПК РФ). Документы, сданные в почту до 24:00 последнего дня, считаются поданными в срок (ч. 3 ст. 108 ГПК РФ).';
+    var how = COUNT_HOW;
     termBox.innerHTML = head + '<div class="muted" style="margin-top:6px">' + how + '</div>';
   }
 
@@ -349,6 +372,18 @@ ${related(allNodes, node.id)}
       printBtn.disabled = true;
       if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Если иск принят к производству, поворот не допускается. Снимите отметку, если иск возвращён, оставлен без движения или производство по нему прекращено.</span>';
       return;
+    }
+    // Срок обжалования пропущен: ходатайство о восстановлении обязано быть обоснованным.
+    if (HAS_SROK && form.elements.srok_propushchen && form.elements.srok_propushchen.checked){
+      if (!String(data.prichina || '').trim()){
+        doc.textContent = 'Документ не сформирован: если срок обжалования пропущен, в жалобе нужно указать уважительную причину пропуска и просить о восстановлении срока (пункт 2 части 1 статьи 125 Федерального закона № 229-ФЗ), иначе жалобу не рассмотрят по существу.';
+        built = false;
+        printBtn.disabled = true;
+        if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Заполните поле «Причина пропуска срока обжалования».</span>';
+        var prichinaEl = form.elements.prichina;
+        if (prichinaEl && prichinaEl.focus) prichinaEl.focus();
+        return;
+      }
     }
     // Срок пропущен: без причины и приложений документ в суд отдавать нельзя.
     if (HAS_PROPUSK && info && info.expired){
