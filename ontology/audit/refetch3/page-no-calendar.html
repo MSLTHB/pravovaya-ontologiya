@@ -270,6 +270,7 @@
 (function(){
   var TEMPLATE = "Мировому судье судебного участка {{uchastok}}\n{{sudya}}\nот должника: {{fio}}\nадрес: {{adres}}\n\nВОЗРАЖЕНИЕ\nотносительно исполнения судебного приказа\n\nМировым судьёй судебного участка {{uchastok}} вынесен судебный приказ № {{nomer}} от {{data}}\nо взыскании с меня в пользу {{vzyskatel}} денежных средств в размере {{summa}}.\n\nС указанным судебным приказом я не согласен (не согласна). В силу пункта 31 Постановления\nПленума Верховного Суда РФ от 27.12.2016 № 62 возражения могут содержать только указание\nна несогласие должника с вынесенным судебным приказом.\n\n{{poluchil_line}}\n\nНа основании изложенного, руководствуясь статьями 107, 108, 128 и 129 Гражданского\nпроцессуального кодекса Российской Федерации,\n\nПРОШУ:\nотменить судебный приказ № {{nomer}} от {{data}}, вынесенный мировым судьёй судебного\nучастка {{uchastok}}.\n\n{{propusk_block}}\n\nПриложение: копия настоящего возражения по числу лиц, участвующих в деле.\n\n«___» ____________ 20___ г.          ______________ / {{fio}} /";
   var DAYS = 10;
+  var START_FIELD = "";
   var CAL_DATES = [];
   var CAL_YEARS = ["2026","2027"];
   var HOLIDAYS = new Set(CAL_DATES);
@@ -310,7 +311,7 @@
   }
 
   function termInfo(data){
-    var startStr = data.ne_poluchen ? data.hranenie : data.poluchil;
+    var startStr = START_FIELD ? data[START_FIELD] : (data.ne_poluchen ? data.hranenie : data.poluchil);
     if (!startStr) return null;
     var start = new Date(startStr + 'T00:00:00');
     if (isNaN(start.getTime())) return { invalid: true };
