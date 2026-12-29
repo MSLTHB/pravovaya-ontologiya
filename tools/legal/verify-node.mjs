@@ -8,7 +8,7 @@
 //   ЧАСТИЧНО        — совпали начало и конец, но середина отличается (источник переформатирован)
 //   УСЕЧЕНА         — цитата не заканчивается концом предложения: вероятно, обрезана
 //   НЕ ПОДТВЕРЖДЕНА — цитаты в источнике нет
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { loadYaml } from '../build/yaml.mjs';
@@ -82,7 +82,10 @@ if (hashIdx >= 0) {
   process.exit(0);
 }
 const fileArgs = args.filter((a) => !a.startsWith('--'));
-const files = fileArgs.length ? fileArgs : ['ontology/nodes/sudebnyj-prikaz-otmena.yaml'];
+// По умолчанию проверяем ВСЕ узлы: иначе новый узел публикуется без проверки (замечание аудита).
+const files = fileArgs.length
+  ? fileArgs
+  : readdirSync(join(ROOT, 'ontology/nodes')).filter((f) => f.endsWith('.yaml')).map((f) => join('ontology/nodes', f));
 // Офлайн-режим: проверяем только сохранённые артефакты и их хеши (для CI, где внешние сайты
 // недоступны). Онлайн-проверка нужна для вычитки правовой точности и запускается локально.
 const OFFLINE = args.includes('--offline');
