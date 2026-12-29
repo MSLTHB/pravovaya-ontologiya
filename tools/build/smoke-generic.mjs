@@ -46,6 +46,8 @@ const result = await page.evalJs(`(() => {
 
   f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   const first = document.getElementById('doc').textContent;
+  // Срок фиксируем сразу после первого формирования: последующие проходы намеренно ломают ввод.
+  const termFirst = document.getElementById('term')?.textContent ?? '';
 
   // Второй проход: очищаем необязательные поля-даты и проверяем, что в документе не остаётся
   // «получена мной .» и прочих следов пустой подстановки.
@@ -82,7 +84,7 @@ const result = await page.evalJs(`(() => {
     docWordsInMoney: third,
     docBlocked: blocked,
     moneyFieldCount: moneyInputs.length,
-    term: document.getElementById('term')?.textContent ?? '',
+    term: termFirst,
     pageText: document.body.innerText,
     filled,
     resources: performance.getEntriesByType('resource').map((r) => r.name),

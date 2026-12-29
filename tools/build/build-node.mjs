@@ -137,10 +137,10 @@ ${renderProcedural(node)}
 ${steps}
     </ol>
     <div class="legal-card">
-      <h4>Срок: ${esc(deadline.term)}</h4>
-      <div>Начало отсчёта: ${esc(deadline.from)}</div>
-      <div class="muted" style="margin-top:6px">Если срок пропущен: ${esc(deadline.miss_consequence)}</div>
-      <div class="muted" style="margin-top:6px">Срок считается по производственному календарю (${coveredYears.join(', ')}).</div>
+      <h4>${hasTerm ? `Срок: ${esc(deadline.term)}` : 'Срок: закон его не устанавливает'}</h4>
+      <div>${hasTerm ? 'Начало отсчёта' : 'Когда подаётся'}: ${esc(deadline.from)}</div>
+      <div class="muted" style="margin-top:6px">${hasTerm ? 'Если срок пропущен' : 'Что важно учесть'}: ${esc(deadline.miss_consequence)}</div>
+      ${hasTerm ? `<div class="muted" style="margin-top:6px">Срок считается по производственному календарю (${coveredYears.join(', ')}).</div>` : ''}
     </div>
   </section>
 
@@ -325,6 +325,22 @@ ${related(allNodes, node.id)}
     var data = Object.fromEntries(new FormData(form).entries());
     if (form.elements.ne_poluchen && !form.elements.ne_poluchen.checked) data.ne_poluchen = '';
     var info = termInfo(data);
+    // Денежные поля: слова и мусор не превращаем в сумму — документ не формируем
+    // (тот же строгий путь, что и в узле про возражения). Замечание аудита В1.
+    var badMoney = [];
+    MONEY_FIELDS.forEach(function(id){
+      var v = data[id];
+      if (v && String(v).trim() && !money(v)) badMoney.push(id);
+    });
+    if (badMoney.length){
+      doc.textContent = 'Документ не сформирован: в денежном поле нужно число (например, 12 300 или 12300,50), а не слова.';
+      built = false;
+      printBtn.disabled = true;
+      if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Проверьте суммы: принимаются только числа.</span>';
+      var moneyEl = form.elements[badMoney[0]];
+      if (moneyEl && moneyEl.focus) moneyEl.focus();
+      return;
+    }
     // По иску взыскателя возбуждено производство: поворот исполнения не допускается (п. 35 ППВС № 62),
     // поэтому документ не формируем, а объясняем, что делать (замечание аудита Х2).
     if (HAS_ISK && form.elements.isk_podan && form.elements.isk_podan.checked){
