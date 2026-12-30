@@ -2,11 +2,11 @@
 url: https://www.consultant.ru/document/cons_doc_LAW_71450/1d6f032cc0bebb1a574c72f8fd4f8d4fb827b06d/
 final_url: https://www.consultant.ru/document/cons_doc_LAW_71450/1d6f032cc0bebb1a574c72f8fd4f8d4fb827b06d/
 http_status: 200
-fetched_at: 2026-12-29T19:22:57.380Z
-raw_bytes: 42841
+fetched_at: 2026-12-30T13:33:41.015Z
+raw_bytes: 43010
 text_chars: 4387
 text_sha256: 125c7ec5f3ef0c7a6fca3da5cffd01d0f61f2811c7aa5493494278da71c44124
-selector: Статья
+selector: Статья 121.
 ---
 Статья 121. Обжалование (оспаривание) постановлений Федеральной службы судебных приставов, а также постановлений должностных лиц службы судебных приставов, их действий (бездействия)
 

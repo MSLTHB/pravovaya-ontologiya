@@ -16,7 +16,7 @@ fields: [uchastok, sudya, nomer, data, umershiy, data_smerti, nasledstvo, vzyska
 относительно исполнения судебного приказа
 
 Мировым судьёй судебного участка {{uchastok}} вынесен судебный приказ № {{nomer}} от {{data}}
-о взыскании с {{umershiy}} (дата смерти — {{data_smerti}}) в пользу {{vzyskatel}} денежных средств
+о взыскании с должника {{umershiy}} (дата смерти — {{data_smerti}}) в пользу {{vzyskatel}} денежных средств
 в размере {{summa}}.
 
 Я являюсь наследником должника: {{nasledstvo}}.

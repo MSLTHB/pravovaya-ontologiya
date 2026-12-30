@@ -2,11 +2,11 @@
 url: https://www.consultant.ru/document/cons_doc_LAW_71450/7e6615fab08af28871107bc26407263fe7909439/
 final_url: https://www.consultant.ru/document/cons_doc_LAW_71450/7e6615fab08af28871107bc26407263fe7909439/
 http_status: 200
-fetched_at: 2026-12-29T19:22:56.007Z
-raw_bytes: 47415
+fetched_at: 2026-12-30T13:33:41.280Z
+raw_bytes: 47643
 text_chars: 4146
 text_sha256: 449aaea5ebb1b980d61eb1a10db77636a10b6bc1604779e4f9ad4b97b7400818
-selector: Статья
+selector: Статья 128.
 ---
 Статья 128. Порядок оспаривания постановлений должностных лиц службы судебных приставов, их действий (бездействия)
 

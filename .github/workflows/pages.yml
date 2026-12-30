@@ -1,9 +1,10 @@
 name: build-and-deploy
 
 # Сборка статических страниц из онтологии и публикация на GitHub Pages.
-# Перед сборкой выполняется офлайн-проверка: каждая цитата должна дословно совпадать
-# с сохранённым артефактом источника, а хеш артефакта — сойтись. Онлайн-сверка с живыми
-# источниками запускается локально (tools/legal/verify-node.mjs) и в CI не гейтит публикацию.
+# Перед сборкой выполняется офлайн-проверка: схема узлов, дословность цитат по сохранённым
+# артефактам и хеши артефактов. Онлайн-сверка с живыми источниками запускается локально
+# (tools/legal/verify-node.mjs) и в CI не гейтит публикацию. После сборки CI проверяет наличие
+# счётчика Метрики на всех страницах и запускает smoke-generic в headless Chrome по каждому узлу.
 
 on:
   push:
@@ -45,13 +46,23 @@ jobs:
           node tools/build/build-node.mjs
           node tools/build/build-index.mjs
 
-      - name: Проверить, что в сборке нет внешних ресурсов
+      - name: Проверить, что счётчик Метрики есть на всех страницах
         run: |
-          if grep -rIl -E '<script[^>]+src="https?://|<link[^>]+href="https?://[^"]+\.css' build/ ; then
-            echo "Найдены внешние ресурсы — страницы должны быть автономными"
+          missing="$(grep -rL 'mc\.yandex\.ru/metrika/tag\.js\?id=116326037' build --include='*.html' || true)"
+          if [ -n "$missing" ]; then
+            echo "Нет счётчика Метрики на страницах:"
+            echo "$missing"
             exit 1
           fi
-          echo "Внешних ресурсов нет"
+          echo "Счётчик Метрики есть на всех HTML-страницах"
+
+      - name: Приёмочные тесты страниц узлов в браузере
+        run: |
+          for f in ontology/nodes/*.yaml; do
+            id="$(basename "$f" .yaml)"
+            echo "=== $id ==="
+            node tools/build/smoke-generic.mjs "build/$id/index.html"
+          done
 
       - uses: actions/upload-pages-artifact@v3
         with:

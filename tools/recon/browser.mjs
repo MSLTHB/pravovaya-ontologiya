@@ -10,10 +10,17 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 export const PORT = 9333;
 const BROWSER_CANDIDATES = [
+  process.env.BROWSER_PATH,
   'C:/Program Files/Yandex/YandexBrowser/Application/browser.exe',
   'C:/Program Files (x86)/Yandex/YandexBrowser/Application/browser.exe',
-];
-export const PROFILE_DIR = 'C:/Users/Rus1Lik/Desktop/Создание Онтологической Платформы/.browser-profile';
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/opt/google/chrome/chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/snap/bin/chromium',
+].filter(Boolean);
+export const PROFILE_DIR = join(process.cwd(), '.browser-profile');
 
 export function browserExe() {
   for (const p of BROWSER_CANDIDATES) if (existsSync(p)) return p;
@@ -34,11 +41,14 @@ export async function launch({ headed = false, port = PORT } = {}) {
   mkdirSync(PROFILE_DIR, { recursive: true });
   const modes = headed ? ['--start-maximized'] : ['--headless=new', '--headless'];
   const exe = browserExe();
+  // В Linux (CI GitHub Actions) Chrome запускается в контейнере без полноценного sandbox.
+  const platformArgs = process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : [];
   for (const mode of modes) {
     const args = [
       mode,
       `--remote-debugging-port=${port}`,
       `--user-data-dir=${PROFILE_DIR}`,
+      ...platformArgs,
       '--no-first-run',
       '--no-default-browser-check',
       '--disable-extensions',
