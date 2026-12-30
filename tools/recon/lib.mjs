@@ -37,7 +37,23 @@ export async function get(url, { accept = 'text/html,application/xhtml+xml,*/*;q
     signal: AbortSignal.timeout(timeout),
     redirect: 'follow',
   });
-  return { status: res.status, finalUrl: res.url, body: await res.text() };
+  // Русские сайты (например, ГАРАНТ) бывают в windows-1251: определяем кодировку по заголовку и <meta charset>,
+  // иначе русский текст превращается в мусор и сверка цитат ложно не находит совпадений.
+  const bytes = Buffer.from(await res.arrayBuffer());
+  const headerCharset = (res.headers.get('content-type') ?? '').match(/charset=([\w-]+)/i)?.[1];
+  const headAscii = bytes.subarray(0, 4096).toString('latin1');
+  const metaCharset =
+    headAscii.match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1] ??
+    headAscii.match(/<meta[^>]+content=["'][^"']*charset=([\w-]+)/i)?.[1];
+  const charset = (headerCharset ?? metaCharset ?? 'utf-8').toLowerCase();
+  let body;
+  try {
+    body = new TextDecoder(charset === 'windows-1251' ? 'windows-1251' : charset).decode(bytes);
+  } catch {
+    body = bytes.toString('utf8');
+  }
+  if (charset !== 'utf-8' && /[ÐÑ][\u0080-\u00bf]/.test(body.slice(0, 2000))) body = bytes.toString('utf8');
+  return { status: res.status, finalUrl: res.url, body };
 }
 
 /** Запускает задачи с ограничением параллельности. */

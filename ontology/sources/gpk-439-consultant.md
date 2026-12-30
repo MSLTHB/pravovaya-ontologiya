@@ -2,17 +2,16 @@
 url: https://www.consultant.ru/document/cons_doc_LAW_39570/f966e13a0ea402aa2aebad113436d52ecfefa22b/
 final_url: https://www.consultant.ru/document/cons_doc_LAW_39570/f966e13a0ea402aa2aebad113436d52ecfefa22b/
 http_status: 200
-fetched_at: 2026-12-29T17:06:55.366Z
-raw_bytes: 37811
-text_chars: 2954
-text_sha256: aba323421bcde74a3b948ca06c4f761b0ee9b520fcb1072f723f22f69a09f5a3
+fetched_at: 2026-12-30T12:37:31.305Z
+raw_bytes: 37816
+text_chars: 2910
+text_sha256: 75857eecb590f125efa477f5b402babb4b1454062d5d6a753734cbc05ffd3ac8
 selector: Статья 439
 ---
 Статья 439. Прекращение исполнительного производства
 
  "Гражданский процессуальный кодекс Российской Федерации" от 14.11.2002 N 138-ФЗ
-(ред. от 04.08.2026)
-(с изм. и доп., вступ. в силу с 01.09.2026) 
+(ред. от 28.12.2026) 
 
  ГПК РФ Статья 439. Прекращение исполнительного производства
 

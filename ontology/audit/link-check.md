@@ -1,4 +1,4 @@
-# Проверка ссылок и цитат · 2026-12-29T20:36:18
+# Проверка ссылок и цитат · 2026-12-30T13:24:24
 
 ## Узел ispolnitelskij-sbor-vozvrat — Возврат исполнительского сбора после отмены судебного приказа
 
@@ -134,7 +134,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
@@ -152,7 +152,7 @@
 - основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/f966e13a0ea402aa2aebad113436d52ecfefa22b/
 - перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-vii/statia-439/
 - артефакт: дословное совпадение · ontology/sources/gpk-439-consultant.md
-- официальная публикация: HTTP ошибка: The operation was aborted due to timeout · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
 - хеш артефакта: совпадает · ontology/sources/gpk-439-consultant.md
 - редакция по данным узла: (часть третья в ред. Федерального закона от 02.10.2007 N 225-ФЗ) · сверено: 2026-12-29
 
@@ -161,7 +161,7 @@
 - основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/fd3336defa264ba3f3adb30a5f7d9b21017a6ca2/
 - перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-ii/podrazdel-i/glava-11/statia-129/
 - артефакт: дословное совпадение · ontology/sources/gpk-129-consultant.md
-- официальная публикация: HTTP ошибка: The operation was aborted due to timeout · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
 - хеш артефакта: совпадает · ontology/sources/gpk-129-consultant.md
 - редакция по данным узла: в ред. Федерального закона от 26.10.2024 N 356-ФЗ · сверено: 2026-12-29
 
@@ -310,7 +310,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
@@ -333,6 +333,256 @@
 
 - процедурный источник gosuslugi-filing: HTTP 200, прочитано через браузер (3489 симв.), утверждение согласуется с живой страницей · https://www.gosuslugi.ru/help/faq/apply_court/2003202327
 - хеш артефакта gosuslugi-filing: совпадает · ontology/sources/gosuslugi-osparivanie-prikaza.md
+
+## Узел sudebnyj-prikaz-umershij-dolzhnik — Судебный приказ в отношении умершего должника
+
+### ГПК РФ ст. 44 ч. 1 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/d6518eb21a0f384d693f49a935f07e369880949c/
+- артефакт: дословное совпадение · ontology/sources/gpk-44-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-44-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-30
+
+### ГПК РФ ст. 44 ч. 2 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/d6518eb21a0f384d693f49a935f07e369880949c/
+- артефакт: дословное совпадение · ontology/sources/gpk-44-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-44-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-30
+
+### ГПК РФ ст./п. 128 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/9004fef869942e262be4e2563e1d059f1f03fca3/
+- артефакт: дословное совпадение · ontology/sources/gpk-128-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-128-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-30
+
+### ГПК РФ ст. 107 ч. 3 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/24254c74d3cb933b971a7061e1e979ec496c1a44/
+- артефакт: дословное совпадение · ontology/sources/gpk-107-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-107-consultant.md
+- редакция по данным узла: абзац введён Федеральным законом от 28.11.2018 N 451-ФЗ · сверено: 2026-12-30
+
+### ГПК РФ ст. 129 ч. 1 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/fd3336defa264ba3f3adb30a5f7d9b21017a6ca2/
+- артефакт: дословное совпадение · ontology/sources/gpk-129-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-129-consultant.md
+- редакция по данным узла: в ред. Федерального закона от 26.10.2024 N 356-ФЗ · сверено: 2026-12-30
+
+### ГПК РФ ст. 129 ч. 2 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/fd3336defa264ba3f3adb30a5f7d9b21017a6ca2/
+- артефакт: дословное совпадение · ontology/sources/gpk-129-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-129-consultant.md
+- редакция по данным узла: в ред. Федерального закона от 26.10.2024 N 356-ФЗ · сверено: 2026-12-30
+
+### ГПК РФ ст. 112 ч. 1 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/abaac973fe4a701d09359875f02b25d806b40b80/
+- артефакт: дословное совпадение · ontology/sources/gpk-112-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-112-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-30
+
+### ГПК РФ ст. 112 ч. 2 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/abaac973fe4a701d09359875f02b25d806b40b80/
+- артефакт: дословное совпадение · ontology/sources/gpk-112-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-112-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-30
+
+### ГПК РФ ст. 112 ч. 3 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/abaac973fe4a701d09359875f02b25d806b40b80/
+- артефакт: дословное совпадение · ontology/sources/gpk-112-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-112-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-30
+
+### Постановление Пленума Верховного Суда РФ от 27.12.2016 N 62 ст./п. 31 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
+- артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
+- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
+- редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-30
+
+### Постановление Пленума Верховного Суда РФ от 27.12.2016 N 62 ст./п. 32 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
+- артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
+- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
+- редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-30
+
+### Постановление Пленума Верховного Суда РФ от 27.12.2016 N 62 ст./п. 33 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
+- артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
+- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
+- редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-30
+
+### Постановление Пленума Верховного Суда РФ от 27.12.2016 N 62 ст./п. 34 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
+- артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
+- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
+- редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-30
+
+### КонсультантПлюс: статья «Отмена судебного приказа в связи со смертью должника» (2026) — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/law/podborki/otmena_sudebnogo_prikaza_po_zayavleniyu_naslednika/
+- артефакт: дословное совпадение · ontology/sources/podborka-otmena-prikaza-naslednik-consultant.md
+- хеш артефакта: совпадает · ontology/sources/podborka-otmena-prikaza-naslednik-consultant.md
+- редакция по данным узла: 2026 · сверено: 2026-12-30
+
+### ГАРАНТ, консультация от 16.05.2025 — наследник вправе требовать отмены приказа — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.garant.ru/consult/practice/1814944/
+- артефакт: дословное совпадение · ontology/sources/garant-pravopreemstvo-posle-smerti.md
+- хеш артефакта: совпадает · ontology/sources/garant-pravopreemstvo-posle-smerti.md
+- редакция по данным узла: 16.05.2025 · сверено: 2026-12-30
+
+### ГАРАНТ, консультация от 16.05.2025 — исполнительное производство подлежит прекращению — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.garant.ru/consult/practice/1814944/
+- артефакт: дословное совпадение · ontology/sources/garant-pravopreemstvo-posle-smerti.md
+- хеш артефакта: совпадает · ontology/sources/garant-pravopreemstvo-posle-smerti.md
+- редакция по данным узла: 16.05.2025 · сверено: 2026-12-30
+
+### Решение Мостовского районного суда от 09.06.2024 по делу № 2-505/2024 — наследник вправе подать возражения — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://sudact.ru/regular/doc/W7duESfWQtHm/
+- артефакт: дословное совпадение · ontology/sources/sudact-2-505-2024-umershij-dolzhnik.md
+- хеш артефакта: совпадает · ontology/sources/sudact-2-505-2024-umershij-dolzhnik.md
+- редакция по данным узла: 09.06.2024 · сверено: 2026-12-30
+
+### Решение Мостовского районного суда от 09.06.2024 по делу № 2-505/2024 — приказ в отношении умершего не подлежал вынесению — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://sudact.ru/regular/doc/W7duESfWQtHm/
+- артефакт: дословное совпадение · ontology/sources/sudact-2-505-2024-umershij-dolzhnik.md
+- хеш артефакта: совпадает · ontology/sources/sudact-2-505-2024-umershij-dolzhnik.md
+- редакция по данным узла: 09.06.2024 · сверено: 2026-12-30
+
+### ФЗ-229, ст. 43 ч. 1 п. 1 — смерть должника — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_71450/c18c945223e9b2450f9bb3be0485b39e523a9c51/
+- артефакт: дословное совпадение · ontology/sources/fz229-43-consultant.md
+- хеш артефакта: совпадает · ontology/sources/fz229-43-consultant.md
+- редакция по данным узла: ред. от 16.12.2026 · сверено: 2026-12-30
+
+### ФЗ-229, ст. 43 ч. 2 п. 4 — отмена судебного акта — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_71450/c18c945223e9b2450f9bb3be0485b39e523a9c51/
+- артефакт: дословное совпадение · ontology/sources/fz229-43-consultant.md
+- хеш артефакта: совпадает · ontology/sources/fz229-43-consultant.md
+- редакция по данным узла: ред. от 16.12.2026 · сверено: 2026-12-30
+
+### ГПК РФ ст. 439 ч. 1 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/f966e13a0ea402aa2aebad113436d52ecfefa22b/
+- артефакт: дословное совпадение · ontology/sources/gpk-439-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-439-consultant.md
+- редакция по данным узла: ред. от 28.12.2026 · сверено: 2026-12-30
+
+### ГПК РФ ст. 440 ч. 1 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/ec6103533a4fc9d1520ac841adf29cd0bf4a2567/
+- артефакт: дословное совпадение · ontology/sources/gpk-440-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-440-consultant.md
+- редакция по данным узла: в ред. Федерального закона от 02.10.2007 N 225-ФЗ · сверено: 2026-12-30
+
+### ФЗ-229, ст. 45 ч. 4 — кто вправе обратиться к приставу — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_71450/4c2b7037fc1ae555f7615980410d6a55ed5eb503/
+- артефакт: дословное совпадение · ontology/sources/fz229-45-consultant.md
+- хеш артефакта: совпадает · ontology/sources/fz229-45-consultant.md
+- редакция по данным узла: в ред. Федерального закона от 30.12.2015 N 425-ФЗ · сверено: 2026-12-30
+
+### ФЗ-229, ст. 52 ч. 1 — правопреемство в исполнительном производстве — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_71450/2d6505216c7d982c8464c1df32bd33b03a194f01/
+- артефакт: дословное совпадение · ontology/sources/fz229-52-consultant.md
+- хеш артефакта: совпадает · ontology/sources/fz229-52-consultant.md
+- редакция по данным узла: в ред. Федерального закона от 28.12.2013 N 441-ФЗ · сверено: 2026-12-30
+
+### Определение СК по гражданским делам ВС РФ от 30.09.2025 № 15-КГ25-2-К1 — ИП по приказу в отношении умершего подлежит прекращению — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://legalacts.ru/sud/opredelenie-sudebnoi-kollegii-po-grazhdanskim-delam-verkhovnogo-suda-rossiiskoi-federatsii-ot-30092025-n-15-kg25-2-k1/
+- артефакт: дословное совпадение · ontology/sources/vs-15-kg25-2-k1-legalacts.md
+- хеш артефакта: совпадает · ontology/sources/vs-15-kg25-2-k1-legalacts.md
+- редакция по данным узла: дело № 15-КГ25-2-К1 · сверено: 2026-12-30
+
+### Определение СК по гражданским делам ВС РФ от 30.09.2025 № 15-КГ25-2-К1 — приказ вынесен после смерти должника — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://legalacts.ru/sud/opredelenie-sudebnoi-kollegii-po-grazhdanskim-delam-verkhovnogo-suda-rossiiskoi-federatsii-ot-30092025-n-15-kg25-2-k1/
+- артефакт: дословное совпадение · ontology/sources/vs-15-kg25-2-k1-legalacts.md
+- хеш артефакта: совпадает · ontology/sources/vs-15-kg25-2-k1-legalacts.md
+- редакция по данным узла: дело № 15-КГ25-2-К1 · сверено: 2026-12-30
+
+### Определение СК по гражданским делам ВС РФ от 30.09.2025 № 15-КГ25-2-К1 — заявление о прекращении подаёт пристав — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://legalacts.ru/sud/opredelenie-sudebnoi-kollegii-po-grazhdanskim-delam-verkhovnogo-suda-rossiiskoi-federatsii-ot-30092025-n-15-kg25-2-k1/
+- артефакт: дословное совпадение · ontology/sources/vs-15-kg25-2-k1-legalacts.md
+- хеш артефакта: совпадает · ontology/sources/vs-15-kg25-2-k1-legalacts.md
+- редакция по данным узла: дело № 15-КГ25-2-К1 · сверено: 2026-12-30
+
+### ГПК РФ, ст. 220, абзац 7 — прекращение производства после смерти стороны — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/dfa30e60fcc0f879a7ea7cf9a35b406007f2b5f0/
+- артефакт: дословное совпадение · ontology/sources/gpk-220-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-220-consultant.md
+- редакция по данным узла: ред. от 28.12.2026 · сверено: 2026-12-30
+
+### ППВС РФ от 29.05.2012 № 9, п. 6 — иск к умершему не принимается — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-29052012/
+- артефакт: дословное совпадение · ontology/sources/ppvs-9-p6-sudact.md
+- хеш артефакта: совпадает · ontology/sources/ppvs-9-p6-sudact.md
+- редакция по данным узла: действующая редакция · сверено: 2026-12-30
+
+### ГК РФ, ст. 1175 п. 1 — наследники отвечают по долгам солидарно — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_34154/b893c4afcd52c1d6ae960ff4fb38a0c10a167521/
+- артефакт: дословное совпадение · ontology/sources/gk-1175-consultant.md
+- хеш артефакта: совпадает · ontology/sources/gk-1175-consultant.md
+- редакция по данным узла: ред. от 08.08.2024 · сверено: 2026-12-30
+
+### ГК РФ, ст. 1175 п. 1 — предел ответственности наследника — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_34154/b893c4afcd52c1d6ae960ff4fb38a0c10a167521/
+- артефакт: дословное совпадение · ontology/sources/gk-1175-consultant.md
+- хеш артефакта: совпадает · ontology/sources/gk-1175-consultant.md
+- редакция по данным узла: ред. от 08.08.2024 · сверено: 2026-12-30
+
+### ГК РФ, ст. 1175 п. 3 — требования кредиторов к наследникам — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_34154/b893c4afcd52c1d6ae960ff4fb38a0c10a167521/
+- артефакт: дословное совпадение · ontology/sources/gk-1175-consultant.md
+- хеш артефакта: совпадает · ontology/sources/gk-1175-consultant.md
+- редакция по данным узла: ред. от 08.08.2024 · сверено: 2026-12-30
+
+### ФЗ от 02.10.2007 N 229-ФЗ «Об исполнительном производстве» ст. 121 ч. 1 — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_71450/1d6f032cc0bebb1a574c72f8fd4f8d4fb827b06d/
+- артефакт: дословное совпадение · ontology/sources/fz229-121-consultant.md
+- хеш артефакта: совпадает · ontology/sources/fz229-121-consultant.md
+- редакция по данным узла: в ред. Федерального закона от 21.12.2021 N 417-ФЗ · сверено: 2026-12-30
+
 
 ## Узел sudebnyj-prikaz-vosstanovlenie-sroka — Восстановление срока на возражения по судебному приказу
 
@@ -403,7 +653,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
