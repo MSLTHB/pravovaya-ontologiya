@@ -99,6 +99,26 @@ const result = await page.evalJs(`(() => {
     srokBox.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  // Пятый-б проход: узел КАС РФ (чекбокс srok_kas_propushchen) — восстановление срока по ч. 7 ст. 219 КАС.
+  let srokKasBlocked = null;
+  let srokKasDoc = null;
+  let srokKasPresent = false;
+  const srokKasBox = f.elements.srok_kas_propushchen;
+  if (srokKasBox) {
+    srokKasPresent = true;
+    for (const el of moneyInputs) set(el, '58400,50');
+    if (f.elements.prichina) set(f.elements.prichina, '');
+    srokKasBox.checked = true;
+    srokKasBox.dispatchEvent(new Event('change', { bubbles: true }));
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    srokKasBlocked = document.getElementById('doc').textContent;
+    if (f.elements.prichina) set(f.elements.prichina, 'узнал о постановлении поздно');
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    srokKasDoc = document.getElementById('doc').textContent;
+    srokKasBox.checked = false;
+    srokKasBox.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
   // Шестой проход: узел ФЗ-229 (чекбокс ne_izveshchen) — два основания начала срока по ст. 122.
   let neIzvDoc = null;
   let neIzvPresent = false;
@@ -121,6 +141,9 @@ const result = await page.evalJs(`(() => {
     srokBlocked,
     srokDoc,
     srokPresent,
+    srokKasBlocked,
+    srokKasDoc,
+    srokKasPresent,
     neIzvDoc,
     neIzvPresent,
     moneyFieldCount: moneyInputs.length,
@@ -170,6 +193,8 @@ const checks = [
   ['отметка-запрет блокирует формирование документа', result.docBlocked === null || /не сформирован/.test(result.docBlocked ?? '')],
   ['пропущенный срок без причины блокирует документ', !result.srokPresent || /не сформирован/.test(result.srokBlocked ?? '')],
   ['с причиной появляется ходатайство о восстановлении срока', !result.srokPresent || /восстановить/.test(result.srokDoc ?? '')],
+  ['пропущенный срок по КАС без причины блокирует документ', !result.srokKasPresent || /не сформирован/.test(result.srokKasBlocked ?? '')],
+  ['с причиной появляется ходатайство о восстановлении срока по КАС', !result.srokKasPresent || /восстановить/.test(result.srokKasDoc ?? '')],
   ['без отметки о неизвещении основание срока — день постановления/действия', !result.neIzvPresent || /вынесено \(действие совершено\)/.test(result.doc ?? '')],
   ['отметка «не извещали» меняет основание срока на день, когда узнал', !result.neIzvPresent || /стало известно/.test(result.neIzvDoc ?? '')],
 ];

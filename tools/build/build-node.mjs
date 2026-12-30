@@ -93,6 +93,8 @@ function build(node, templateText, calendar, allNodes) {
   const hasIsk = (node.field_defs ?? []).some((f) => f.id === 'isk_podan');
   // Узел может поддерживать заявление о восстановлении пропущенного срока (чекбокс srok_propushchen).
   const hasSrok = (node.field_defs ?? []).some((f) => f.id === 'srok_propushchen');
+  // Узел КАС РФ: ходатайство о восстановлении срока обращения в суд (чекбокс srok_kas_propushchen).
+  const hasSrokKas = (node.field_defs ?? []).some((f) => f.id === 'srok_kas_propushchen');
   const audited = node.audit?.status === 'approved';
   // Текст карточки для заявлений, для которых закон не устанавливает срока. Можно задать в узле
   // (deadline.no_term_note), чтобы отразить судебную практику (поворот исполнения и исковая давность).
@@ -198,6 +200,7 @@ ${related(allNodes, node.id)}
   var HAS_NE_IZVESHCHEN = ${hasNeIzveshchen ? 'true' : 'false'};
   var HAS_ISK = ${hasIsk ? 'true' : 'false'};
   var HAS_SROK = ${hasSrok ? 'true' : 'false'};
+  var HAS_SROK_KAS = ${hasSrokKas ? 'true' : 'false'};
   var CAL_DATES = ${JSON.stringify(calDates)};
   var CAL_YEARS = ${JSON.stringify(coveredYears)};
   var HOLIDAYS = new Set(CAL_DATES);
@@ -304,6 +307,14 @@ ${related(allNodes, node.id)}
       'ходатайство о восстановлении пропущенного срока и оно не отклонено.\\n';
   }
 
+  function srokKasBlock(data){
+    if (!HAS_SROK_KAS || !data.srok_kas_propushchen) return '';
+    var prichina = data.prichina && String(data.prichina).trim() ? String(data.prichina).trim() : '___';
+    return 'Одновременно прошу восстановить пропущенный срок обращения в суд. Причина пропуска: ' + prichina + '.\\n' +
+      'В силу части 7 статьи 219 Кодекса административного судопроизводства Российской Федерации пропущенный\\n' +
+      'по уважительной причине срок подачи административного искового заявления может быть восстановлен судом.\\n';
+  }
+
   function aktaLine(data){
     // Дата обжалуемого постановления (действия) необязательна: если её нет — строка исчезает целиком.
     if (!data.data_akta || !String(data.data_akta).trim()) return '';
@@ -317,6 +328,7 @@ ${related(allNodes, node.id)}
       if (key === 'propusk_block') return propuskBlock(info, data);
       if (key === 'isk_line') return iskLine(data);
       if (key === 'srok_block') return srokBlock(data);
+      if (key === 'srok_kas_block') return srokKasBlock(data);
       if (key === 'izvestie_line') return izvestieLine(data);
       if (key === 'akta_line') return aktaLine(data);
       var v = data[key];
@@ -399,6 +411,18 @@ ${related(allNodes, node.id)}
         if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Заполните поле «Причина пропуска срока обжалования».</span>';
         var prichinaEl = form.elements.prichina;
         if (prichinaEl && prichinaEl.focus) prichinaEl.focus();
+        return;
+      }
+    }
+    // Срок обращения в суд по КАС РФ пропущен: ходатайство о восстановлении должно быть обоснованным.
+    if (HAS_SROK_KAS && form.elements.srok_kas_propushchen && form.elements.srok_kas_propushchen.checked){
+      if (!String(data.prichina || '').trim()){
+        doc.textContent = 'Документ не сформирован: если срок обращения в суд пропущен, нужно указать уважительную причину и просить о восстановлении срока (часть 7 статьи 219 КАС РФ).';
+        built = false;
+        printBtn.disabled = true;
+        if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Заполните поле «Причина пропуска срока обращения в суд».</span>';
+        var prichinaElKas = form.elements.prichina;
+        if (prichinaElKas && prichinaElKas.focus) prichinaElKas.focus();
         return;
       }
     }
