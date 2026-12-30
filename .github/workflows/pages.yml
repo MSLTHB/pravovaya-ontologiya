@@ -32,6 +32,9 @@ jobs:
       - name: Установить разбор YAML
         run: npm install yaml@2 --no-audit --no-fund
 
+      - name: Проверить узлы по схеме ontology/schema.json
+        run: node tools/legal/check-schema.mjs
+
       - name: Проверить цитаты по сохранённым источникам (офлайн)
         run: node tools/legal/verify-node.mjs --offline --quiet
 

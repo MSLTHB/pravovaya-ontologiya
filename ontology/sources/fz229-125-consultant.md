@@ -2,11 +2,11 @@
 url: https://www.consultant.ru/document/cons_doc_LAW_71450/d746b3f15bf2c4815ac8d52b378f8ce58cc32679/
 final_url: https://www.consultant.ru/document/cons_doc_LAW_71450/d746b3f15bf2c4815ac8d52b378f8ce58cc32679/
 http_status: 200
-fetched_at: 2026-12-29T19:26:30.703Z
-raw_bytes: 42449
+fetched_at: 2026-12-30T13:31:41.144Z
+raw_bytes: 42616
 text_chars: 3612
 text_sha256: 9f6ff35959e51e63aa64c9f842a1f0ea9ff6d9d75fbf925791b7bd9596f685f6
-selector: Статья 125
+selector: Статья 125.
 ---
 Статья 125. Основания для отказа в рассмотрении по существу жалобы, поданной в порядке подчиненности
 
