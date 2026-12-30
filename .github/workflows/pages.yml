@@ -48,7 +48,7 @@ jobs:
 
       - name: Проверить, что счётчик Метрики есть на всех страницах
         run: |
-          missing="$(grep -rL 'mc\.yandex\.ru/metrika/tag\.js\?id=116326037' build --include='*.html' || true)"
+          missing="$(grep -rLF 'mc.yandex.ru/metrika/tag.js?id=116326037' build --include='*.html' || true)"
           if [ -n "$missing" ]; then
             echo "Нет счётчика Метрики на страницах:"
             echo "$missing"
