@@ -191,16 +191,23 @@ const checks = [
   ['и нет незаполненных переменных', !/\{\{/.test(result.docOptionalEmpty ?? '')],
   ['слова в денежных полях не попадают в документ', (result.moneyFieldCount ?? 0) === 0 || !/пятьдесят тысяч/.test(result.docWordsInMoney ?? '')],
   ['отметка-запрет блокирует формирование документа', result.docBlocked === null || /не сформирован/.test(result.docBlocked ?? '')],
-  ['пропущенный срок без причины блокирует документ', !result.srokPresent || /не сформирован/.test(result.srokBlocked ?? '')],
-  ['с причиной появляется ходатайство о восстановлении срока', !result.srokPresent || /восстановить/.test(result.srokDoc ?? '')],
-  ['пропущенный срок по КАС без причины блокирует документ', !result.srokKasPresent || /не сформирован/.test(result.srokKasBlocked ?? '')],
-  ['с причиной появляется ходатайство о восстановлении срока по КАС', !result.srokKasPresent || /восстановить/.test(result.srokKasDoc ?? '')],
-  ['без отметки о неизвещении основание срока — день постановления/действия', !result.neIzvPresent || /вынесено \(действие совершено\)/.test(result.doc ?? '')],
-  ['отметка «не извещали» меняет основание срока на день, когда узнал', !result.neIzvPresent || /стало известно/.test(result.neIzvDoc ?? '')],
+  // Проверки ниже включаются только на узлах с соответствующими полями: без них печатается «пропущено».
+  ['пропущенный срок без причины блокирует документ', /не сформирован/.test(result.srokBlocked ?? ''), !result.srokPresent],
+  ['с причиной появляется ходатайство о восстановлении срока', /восстановить/.test(result.srokDoc ?? ''), !result.srokPresent],
+  ['пропущенный срок по КАС без причины блокирует документ', /не сформирован/.test(result.srokKasBlocked ?? ''), !result.srokKasPresent],
+  ['с причиной появляется ходатайство о восстановлении срока по КАС', /восстановить/.test(result.srokKasDoc ?? ''), !result.srokKasPresent],
+  ['без отметки о неизвещении основание срока — день постановления/действия', /вынесено \(действие совершено\)/.test(result.doc ?? ''), !result.neIzvPresent],
+  ['отметка «не извещали» меняет основание срока на день, когда узнал', /стало известно/.test(result.neIzvDoc ?? ''), !result.neIzvPresent],
 ];
 
 let failed = 0;
-for (const [name, ok] of checks) {
+let skipped = 0;
+for (const [name, ok, skip] of checks) {
+  if (skip) {
+    skipped++;
+    process.stdout.write(`ПРОП ${name} — нет таких полей у узла\n`);
+    continue;
+  }
   if (!ok) failed++;
   process.stdout.write(`${ok ? 'OK  ' : 'ФЕЙЛ'} ${name}\n`);
 }
@@ -209,5 +216,5 @@ process.stdout.write(`полей заполнено: ${(result.filled ?? []).joi
 process.stdout.write(`цитат: ${(result.legalQuotes ?? 0)}, ссылок: ${(result.sourceLinks ?? []).length}, внешних ресурсов: ${(result.resources ?? []).length}\n`);
 process.stdout.write(`\nсрок: ${result.term}\n`);
 process.stdout.write(`\nначало документа:\n${doc.split('\n').slice(0, 12).join('\n')}\n`);
-process.stdout.write(failed ? `\nИТОГ: провалено проверок ${failed}\n` : '\nИТОГ: все проверки пройдены\n');
+process.stdout.write(`\nИТОГ: ${failed ? 'ПРОВАЛ' : 'все проверки пройдены'} · проверок ${checks.length - skipped}, пропущено ${skipped}, провалено ${failed}\n`);
 process.exit(failed ? 1 : 0);

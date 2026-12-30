@@ -54,14 +54,34 @@ function validate(value, sch, path, errors) {
 
 const dir = join(ROOT, 'ontology/nodes');
 const files = readdirSync(dir).filter((f) => f.endsWith('.yaml')).sort();
-let total = 0;
-let bad = 0;
+// Сначала загружаем все узлы: цели веток проверяются на существование среди id узлов.
+const loaded = [];
 for (const f of files) {
   const node = await loadYaml(readFileSync(join(dir, f), 'utf8'));
   const errors = [];
   validate(node, schema, f.replace(/\.yaml$/, ''), errors);
   const expected = f.replace(/\.yaml$/, '');
   if (node.id && node.id !== expected) errors.push(`id «${node.id}» не совпадает с именем файла «${f}»`);
+  loaded.push({ f, node, errors });
+}
+
+const ids = new Set(loaded.map(({ node, f }) => node.id ?? f.replace(/\.yaml$/, '')));
+for (const { f, node, errors } of loaded) {
+  for (const [i, branch] of (node.branches ?? []).entries()) {
+    if (branch?.to && !ids.has(branch.to)) {
+      errors.push(`branches[${i}]: цель «${branch.to}» не найдена среди узлов (висячая ветка)`);
+    }
+  }
+  for (const [i, dl] of (node.deadlines ?? []).entries()) {
+    if (dl?.branch && !ids.has(dl.branch)) {
+      errors.push(`deadlines[${i}]: ветка «${dl.branch}» не найдена среди узлов (висячая ветка)`);
+    }
+  }
+}
+
+let total = 0;
+let bad = 0;
+for (const { f, node, errors } of loaded) {
   total++;
   if (errors.length) {
     bad++;
@@ -70,5 +90,5 @@ for (const f of files) {
     process.stdout.write(`OK   ${f} · норм ${(node.legal_basis ?? []).length} · статус ${node.audit?.status}\n`);
   }
 }
-process.stdout.write(`\nсхема: узлов ${total}, ошибок ${bad}\n`);
+process.stdout.write(`\nсхема: узлов ${total}, ошибок ${bad} (проверены цели веток и сроков)\n`);
 process.exit(bad ? 1 : 0);

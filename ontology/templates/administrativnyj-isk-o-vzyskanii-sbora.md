@@ -4,11 +4,12 @@ title: "Административное исковое заявление об 
 status: verified
 legal_basis: ["КАС РФ ст. 218, 219, 92, 93, 125, 126, 227", "ФЗ-229 ст. 112, 30, 125", "ППВС РФ № 50 п. 11, 12, 74, 75, 79", "НК РФ ст. 333.19, 333.36"]
 checked_at: "2026-12-30"
-fields: [sud, fio, adres, pristav, terorg, vzyskatel, nomer_ip, data_vozbuzhdeniya, data_postanovleniya, nomer_postanovleniya, summa_sbora, data_izvestno, osnovaniya, srok_kas_propushchen, prichina, dopolnitelno, prilozheniya]
+fields: [sud, fio, data_rozhdeniya, adres, pristav, terorg, vzyskatel, nomer_ip, data_vozbuzhdeniya, data_postanovleniya, nomer_postanovleniya, summa_sbora, data_izvestno, osnovaniya, srok_kas_propushchen, prichina, dopolnitelno, prilozheniya]
 ---
 
 В {{sud}}
 Административный истец: {{fio}}
+Дата и место рождения: {{data_rozhdeniya}}
 Адрес: {{adres}}
 
 Административные ответчики:
