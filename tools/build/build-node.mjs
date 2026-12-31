@@ -80,8 +80,10 @@ function build(node, templateText, calendar, allNodes) {
   const hasTerm = !!daysMatch;
   const days = hasTerm ? Number(daysMatch[1]) : 0;
   const startField = deadline.start_field ?? '';
+  // Срок может быть в месяцах (например, три месяца на кассационную жалобу): deadline.unit: "months".
+  const unitMonths = deadline.unit === 'months';
   // Как считать дни: рабочими (по умолчанию, ч. 3 ст. 107 ГПК РФ) или календарными.
-  const countMode = deadline.count === 'calendar' ? 'calendar' : 'working';
+  const countMode = (deadline.count === 'calendar' || unitMonths) ? 'calendar' : 'working';
   // Пояснение к расчёту срока можно задать в узле (deadline.how): у ФЗ-229 свои правила (ст. 15–16).
   const countHow = deadline.how ?? (countMode === 'calendar'
     ? 'Считаем календарными днями: там, где закон не связывает течение срока с рабочими днями, безопаснее считать календарно — так срок наступает раньше, и опоздать сложнее.'
@@ -198,6 +200,7 @@ ${related(allNodes, node.id)}
   var START_FIELD = ${JSON.stringify(startField)};
   var COUNT_MODE = ${JSON.stringify(countMode)};
   var COUNT_HOW = ${JSON.stringify(countHow)};
+  var UNIT_MONTHS = ${unitMonths ? 'true' : 'false'};
   var HAS_PROPUSK = ${hasPropuskBlock ? 'true' : 'false'};
   var HAS_NE_POLUCHEN = ${hasNePoluchen ? 'true' : 'false'};
   var HAS_NE_IZVESHCHEN = ${hasNeIzveshchen ? 'true' : 'false'};
@@ -234,10 +237,24 @@ ${related(allNodes, node.id)}
   function yearCovered(d){ return CAL_YEARS.indexOf(String(d.getFullYear())) >= 0; }
   function calendarUsable(d){ return CAL_DATES.length > 0 && yearCovered(d); }
   function addDays(start,n){ var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()); d.setDate(d.getDate()+n); return d; }
+  function addMonths(start,n){
+    var t = new Date(start.getFullYear(), start.getMonth() + n, 1);
+    var lastDay = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    return new Date(t.getFullYear(), t.getMonth(), Math.min(start.getDate(), lastDay));
+  }
   function addWorkdays(start,n){ var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()); var c=0; while(c<n){ d.setDate(d.getDate()+1); if(isWorkday(d)) c++; } return d; }
   function countWorkdays(from,last,skip){ var c=0,d=new Date(from.getFullYear(),from.getMonth(),from.getDate());
     while(d<=last){ if(!(skip && ymd(d)===ymd(skip)) && isWorkday(d)) c++; d.setDate(d.getDate()+1); } return c; }
-  function deadlineFor(start){ return COUNT_MODE === 'calendar' ? addDays(start, DAYS) : addWorkdays(start, DAYS); }
+  function deadlineFor(start){
+    if (UNIT_MONTHS){
+      // Месячный срок истекает в соответствующее число последнего месяца; если его нет — в последний день месяца (ст. 108 ГПК РФ).
+      var last = addMonths(start, DAYS);
+      // Если последний день — нерабочий, срок переходит на следующий рабочий день (ч. 2 ст. 108 ГПК РФ).
+      while (!isWorkday(last)) last = addDays(last, 1);
+      return last;
+    }
+    return COUNT_MODE === 'calendar' ? addDays(start, DAYS) : addWorkdays(start, DAYS);
+  }
   function remainingFor(start,last,today){
     if (COUNT_MODE === 'calendar'){
       var base = today>start?today:start;
