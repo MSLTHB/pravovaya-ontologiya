@@ -99,6 +99,8 @@ function build(node, templateText, calendar, allNodes) {
   const hasSrokKas = (node.field_defs ?? []).some((f) => f.id === 'srok_kas_propushchen');
   // Узел кассации по ГПК (гл. 40.1): ходатайство о восстановлении срока (чекбокс srok_kass_propushchen, ч. 2 ст. 375.2 ГПК).
   const hasSrokKass = (node.field_defs ?? []).some((f) => f.id === 'srok_kass_propushchen');
+  // Узел арбитражных возражений: обоснование невозможности подать возражения вовремя (чекбокс srok_apk_propushchen, ч. 5 ст. 229.5 АПК).
+  const hasSrokApk = (node.field_defs ?? []).some((f) => f.id === 'srok_apk_propushchen');
   // Узел про уменьшение сбора или освобождение от его взыскания: заявитель выбирает требование.
   const hasProshuUmenshit = (node.field_defs ?? []).some((f) => f.id === 'proshu_umenshit');
   const hasProshuOsvobodit = (node.field_defs ?? []).some((f) => f.id === 'proshu_osvobodit');
@@ -210,6 +212,7 @@ ${related(allNodes, node.id)}
   var HAS_SROK = ${hasSrok ? 'true' : 'false'};
   var HAS_SROK_KAS = ${hasSrokKas ? 'true' : 'false'};
   var HAS_SROK_KASS = ${hasSrokKass ? 'true' : 'false'};
+  var HAS_SROK_APK = ${hasSrokApk ? 'true' : 'false'};
   var HAS_PROSHU_UMENSHIT = ${hasProshuUmenshit ? 'true' : 'false'};
   var HAS_PROSHU_OSVOBODIT = ${hasProshuOsvobodit ? 'true' : 'false'};
   var CAL_DATES = ${JSON.stringify(calDates)};
@@ -350,6 +353,16 @@ ${related(allNodes, node.id)}
       'Одновременно с заявлением о восстановлении срока подаётся кассационная жалоба (часть 2 статьи 375.2 ГПК РФ).\\n';
   }
 
+  function srokApkBlock(data){
+    if (!HAS_SROK_APK || !data.srok_apk_propushchen) return '';
+    var prichina = data.prichina && String(data.prichina).trim() ? String(data.prichina).trim() : '___';
+    return 'Возражения поданы по истечении установленного срока. Невозможность представить возражения в установленный срок\\n' +
+      'по причинам, не зависящим от должника: ' + prichina + '.\\n' +
+      'В подтверждение прилагаю документы (пункт 34 постановления Пленума Верховного Суда РФ от 27.12.2016 № 62).\\n' +
+      'На основании части 5 статьи 229.5 Арбитражного процессуального кодекса Российской Федерации прошу рассмотреть\\n' +
+      'возражения по существу и отменить судебный приказ.\\n';
+  }
+
   function parseMoneyStrict(v){
     var raw = String(v === undefined || v === null ? '' : v).trim();
     if (!raw || !/^[\\d\\s\\u00a0\\u202f.,]+$/.test(raw)) return NaN;
@@ -408,6 +421,7 @@ ${related(allNodes, node.id)}
       if (key === 'srok_block') return srokBlock(data);
       if (key === 'srok_kas_block') return srokKasBlock(data);
       if (key === 'srok_kass_block') return srokKassBlock(data);
+      if (key === 'srok_apk_block') return srokApkBlock(data);
       if (key === 'vid_trebovaniya') return vidTrebovaniya(data);
       if (key === 'prosba_block') return prosbaBlock(data);
       if (key === 'dolzhnik_line') return data.dolzhnik && String(data.dolzhnik).trim() ? 'Должник: ' + String(data.dolzhnik).trim() + '\\n' : '';
@@ -439,6 +453,8 @@ ${related(allNodes, node.id)}
       var expiredNote;
       if (HAS_SROK_KASS) {
         expiredNote = 'Срок подачи кассационной жалобы истёк. Отметьте поле «Срок подачи кассационной жалобы пропущен» и укажите причину — в жалобу будет добавлено ходатайство о восстановлении срока (ч. 2 ст. 375.2 ГПК РФ).';
+      } else if (HAS_SROK_APK) {
+        expiredNote = 'Срок на возражения истёк. Отметьте поле «Срок на возражения пропущен» и укажите причину — в возражения будет добавлено обоснование невозможности представить их в срок (ч. 5 ст. 229.5 АПК РФ).';
       } else if (HAS_PROPUSK) {
         expiredNote = 'Документ дополняется ходатайством о восстановлении срока: без причины и приложений возражения вернут (ч. 2 ст. 129 ГПК РФ, п. 33–34 ППВС № 62).';
       } else {
@@ -518,6 +534,28 @@ ${related(allNodes, node.id)}
         if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Заполните поле «Причина пропуска срока обращения в суд».</span>';
         var prichinaElKas = form.elements.prichina;
         if (prichinaElKas && prichinaElKas.focus) prichinaElKas.focus();
+        return;
+      }
+    }
+    // Срок на возражения в арбитражном суде истёк без отметки: без обоснования невозможности возражения не рассмотрят (ч. 5 ст. 229.5 АПК РФ).
+    if (HAS_SROK_APK && info && info.expired && form.elements.srok_apk_propushchen && !form.elements.srok_apk_propushchen.checked){
+      doc.textContent = 'Документ не сформирован: срок на возражения истёк. Отметьте поле «Срок на возражения пропущен» и укажите причины, по которым возражения нельзя было подать вовремя, — тогда в документ будет добавлено обоснование невозможности (часть 5 статьи 229.5 АПК РФ). Без этого возражения не рассматриваются и возвращаются.';
+      built = false;
+      printBtn.disabled = true;
+      if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Срок истёк: отметьте поле «Срок на возражения пропущен» и укажите причину.</span>';
+      var srokApkEl = form.elements.srok_apk_propushchen;
+      if (srokApkEl && srokApkEl.focus) srokApkEl.focus();
+      return;
+    }
+    // Срок на возражения пропущен: нужно обосновать невозможность подачи по не зависящим от должника причинам.
+    if (HAS_SROK_APK && form.elements.srok_apk_propushchen && form.elements.srok_apk_propushchen.checked){
+      if (!String(data.prichina || '').trim()){
+        doc.textContent = 'Документ не сформирован: если срок на возражения пропущен, нужно обосновать невозможность представить возражения в срок по причинам, не зависящим от должника, и приложить подтверждающие документы (часть 5 статьи 229.5 АПК РФ, пункты 33–34 постановления Пленума Верховного Суда РФ от 27.12.2016 № 62).';
+        built = false;
+        printBtn.disabled = true;
+        if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Заполните поле «Причина, по которой возражения не удалось подать вовремя».</span>';
+        var prichinaElApk = form.elements.prichina;
+        if (prichinaElApk && prichinaElApk.focus) prichinaElApk.focus();
         return;
       }
     }

@@ -163,6 +163,42 @@ const result = await page.evalJs(`(() => {
     set(f.elements.data_vstupleniya, savedVstuplenie);
   }
 
+  // Пятый-б4 проход: арбитражные возражения (srok_apk_propushchen) — ч. 5 ст. 229.5 АПК РФ.
+  let srokApkBlocked = null;
+  let srokApkDoc = null;
+  let srokApkPresent = false;
+  let apkExpiredPresent = false;
+  let apkExpiredBlocked = null;
+  let apkExpiredFixedDoc = null;
+  const srokApkBox = f.elements.srok_apk_propushchen;
+  if (srokApkBox) {
+    srokApkPresent = true;
+    for (const el of moneyInputs) set(el, '58400,50');
+    if (f.elements.prichina) set(f.elements.prichina, '');
+    srokApkBox.checked = true; srokApkBox.dispatchEvent(new Event('change', { bubbles: true }));
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    srokApkBlocked = document.getElementById('doc').textContent;
+    if (f.elements.prichina) set(f.elements.prichina, 'болел, не мог получить приказ');
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    srokApkDoc = document.getElementById('doc').textContent;
+    srokApkBox.checked = false; srokApkBox.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  if (srokApkBox && f.elements.data_polucheniya) {
+    apkExpiredPresent = true;
+    for (const el of moneyInputs) set(el, '58400,50');
+    const savedPolucheniya = f.elements.data_polucheniya.value || YESTERDAY;
+    if (f.elements.prichina) set(f.elements.prichina, 'болел, не мог получить приказ');
+    srokApkBox.checked = false; srokApkBox.dispatchEvent(new Event('change', { bubbles: true }));
+    set(f.elements.data_polucheniya, '2020-01-01');
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    apkExpiredBlocked = document.getElementById('doc').textContent;
+    srokApkBox.checked = true; srokApkBox.dispatchEvent(new Event('change', { bubbles: true }));
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    apkExpiredFixedDoc = document.getElementById('doc').textContent;
+    srokApkBox.checked = false; srokApkBox.dispatchEvent(new Event('change', { bubbles: true }));
+    set(f.elements.data_polucheniya, savedPolucheniya);
+  }
+
   // Пятый-в проход: узел 8 (уменьшение сбора / освобождение). Проверяем варианты выбора требования.
   let umenshPresent = false;
   let umenshOnlyDoc = null;
@@ -223,6 +259,12 @@ const result = await page.evalJs(`(() => {
     kassExpiredBlocked,
     kassExpiredFixedDoc,
     kassExpiredPresent,
+    srokApkBlocked,
+    srokApkDoc,
+    srokApkPresent,
+    apkExpiredBlocked,
+    apkExpiredFixedDoc,
+    apkExpiredPresent,
     umenshPresent,
     umenshOnlyDoc,
     osvobOnlyDoc,
@@ -284,6 +326,10 @@ const checks = [
   ['с причиной появляется ходатайство о восстановлении срока кассации', /восстановить/.test(result.srokKassDoc ?? ''), !result.srokKassPresent],
   ['истёкший срок кассации без отметки о пропуске блокирует документ', /не сформирован/.test(result.kassExpiredBlocked ?? ''), !result.kassExpiredPresent],
   ['с отметкой и причиной при истёкшем сроке появляется ходатайство', /восстановить/.test(result.kassExpiredFixedDoc ?? ''), !result.kassExpiredPresent],
+  ['срок возражений в арбитражный суд без причины блокирует документ', /не сформирован/.test(result.srokApkBlocked ?? ''), !result.srokApkPresent],
+  ['с причиной появляется обоснование невозможности (АПК)', /[Нн]евозможность/.test(result.srokApkDoc ?? ''), !result.srokApkPresent],
+  ['истёкший срок возражений в арбитражный суд без отметки блокирует документ', /не сформирован/.test(result.apkExpiredBlocked ?? ''), !result.apkExpiredPresent],
+  ['с отметкой и причиной при истёкшем сроке появляется обоснование (АПК)', /[Нн]евозможность/.test(result.apkExpiredFixedDoc ?? ''), !result.apkExpiredPresent],
   ['без отметки о неизвещении основание срока — день постановления/действия', /вынесено \(действие совершено\)/.test(result.doc ?? ''), !result.neIzvPresent],
   ['отметка «не извещали» меняет основание срока на день, когда узнал', /стало известно/.test(result.neIzvDoc ?? ''), !result.neIzvPresent],
   ['узел 8: выбор «уменьшить» даёт требование с расчётом одной четверти', /ПРОШУ:\s*1\.\s*Уменьшить размер исполнительского сбора/.test(result.umenshOnlyDoc ?? '') && /43\s*800,38/.test(result.umenshOnlyDoc ?? ''), !result.umenshPresent],
