@@ -521,7 +521,17 @@ ${related(allNodes, node.id)}
         return;
       }
     }
-    // Срок кассации пропущен: ходатайство о восстановлении по ст. 376.1 ГПК обязано быть обоснованным.
+    // Срок кассации истёк без отметки о пропуске: без ходатайства о восстановлении жалобу вернут (п. 4 ч. 1 ст. 375.5 ГПК РФ).
+    if (HAS_SROK_KASS && info && info.expired && form.elements.srok_kass_propushchen && !form.elements.srok_kass_propushchen.checked){
+      doc.textContent = 'Документ не сформирован: срок подачи кассационной жалобы истёк. Отметьте поле «Срок подачи кассационной жалобы пропущен» и укажите уважительную причину — тогда в жалобу будет добавлено ходатайство о восстановлении срока (часть 2 статьи 375.2 ГПК РФ). Без такой просьбы жалобу вернут (пункт 4 части 1 статьи 375.5 ГПК РФ).';
+      built = false;
+      printBtn.disabled = true;
+      if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Срок истёк: отметьте поле «Срок подачи кассационной жалобы пропущен» и укажите причину.</span>';
+      var srokKassEl = form.elements.srok_kass_propushchen;
+      if (srokKassEl && srokKassEl.focus) srokKassEl.focus();
+      return;
+    }
+    // Срок кассации пропущен: ходатайство о восстановлении по ч. 2 ст. 375.2 ГПК обязано быть обоснованным.
     if (HAS_SROK_KASS && form.elements.srok_kass_propushchen && form.elements.srok_kass_propushchen.checked){
       if (!String(data.prichina || '').trim()){
         doc.textContent = 'Документ не сформирован: если срок подачи кассационной жалобы пропущен, нужно указать уважительную причину и просить о восстановлении срока (часть 2 статьи 375.2 ГПК РФ).';

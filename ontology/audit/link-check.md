@@ -1,4 +1,4 @@
-# Проверка ссылок и цитат · 2026-12-31T07:48:19
+# Проверка ссылок и цитат · 2026-12-31T08:39:41
 
 ## Узел ispolnitelskij-sbor-vozvrat — Возврат исполнительского сбора после отмены судебного приказа
 
@@ -114,7 +114,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-31
 
@@ -124,6 +124,13 @@
 - артефакт: дословное совпадение · ontology/sources/ppvs-17-2021-consultant.md
 - хеш артефакта: совпадает · ontology/sources/ppvs-17-2021-consultant.md
 - редакция по данным узла: ред. от 19.11.2024 · сверено: 2026-12-31
+
+### ППВС РФ от 27.12.2016 № 62, п. 42 — кассационная жалоба на судебный приказ (первая фраза) — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
+- артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
+- хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
+- редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-31
 
 ### ГПК РФ, ст. 375.1 ч. 1 — судебный приказ обжалуется в президиум суда субъекта — ПОДТВЕРЖДЕНА
 
@@ -145,6 +152,38 @@
 - артефакт: дословное совпадение · ontology/sources/gpk-375-2-consultant.md
 - хеш артефакта: совпадает · ontology/sources/gpk-375-2-consultant.md
 - редакция по данным узла: введена ФЗ от 09.04.2026 № 79-ФЗ (ред. от 28.12.2026) · сверено: 2026-12-31
+
+### ГПК РФ, ст. 375.2 ч. 1 — если была апелляция, срок от мотивированного определения — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/68c20d63d5e48606ffa439dfa3a45e05f0d69692/
+- артефакт: дословное совпадение · ontology/sources/gpk-375-2-consultant.md
+- хеш артефакта: совпадает · ontology/sources/gpk-375-2-consultant.md
+- редакция по данным узла: введена ФЗ от 09.04.2026 № 79-ФЗ (ред. от 28.12.2026) · сверено: 2026-12-31
+
+### ГПК РФ, ст. 108 ч. 1 — месячный срок истекает в соответствующее число — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/f664da5170e7ec35c06f5f1b0db3a2a23994ee77/
+- артефакт: дословное совпадение · ontology/sources/gpk-108-consultant.md
+- хеш артефакта: совпадает · ontology/sources/gpk-108-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-31
+
+### ГПК РФ, ст. 108 ч. 2 — перенос последнего дня с нерабочего — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/f664da5170e7ec35c06f5f1b0db3a2a23994ee77/
+- перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-i/glava-9/statia-108/
+- артефакт: дословное совпадение · ontology/sources/gpk-108-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-108-consultant.md
+- редакция по данным узла: ред. от 04.08.2026 (с изм. и доп., вступ. в силу с 01.09.2026) · сверено: 2026-12-29
+
+### ГПК РФ, ст. 107 ч. 3 — течение срока со следующего дня — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/24254c74d3cb933b971a7061e1e979ec496c1a44/
+- перекрёстный: дословное совпадение · https://sudact.ru/law/gpk-rf/razdel-i/glava-9/statia-107/
+- артефакт: дословное совпадение · ontology/sources/gpk-107-consultant.md
+- официальная публикация: HTTP 200 · http://pravo.gov.ru/proxy/ips/?docbody=&nd=102078828
+- хеш артефакта: совпадает · ontology/sources/gpk-107-consultant.md
+- редакция по данным узла: абзац введён Федеральным законом от 28.11.2018 N 451-ФЗ · сверено: 2026-12-29
 
 ### ГПК РФ, ст. 375.2 ч. 2 — восстановление срока и одновременная подача жалобы — ПОДТВЕРЖДЕНА
 
@@ -209,6 +248,13 @@
 - хеш артефакта: совпадает · ontology/sources/gpk-375-4-consultant.md
 - редакция по данным узла: введена ФЗ от 09.04.2026 № 79-ФЗ (ред. от 28.12.2026) · сверено: 2026-12-31
 
+### ГПК РФ, ст. 375.5 ч. 1 — когда кассационную жалобу возвращают — ПОДТВЕРЖДЕНА
+
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/27c6b5cb15f0116d0a37bedc9361192b373606e5/
+- артефакт: дословное совпадение · ontology/sources/gpk-375-5-consultant.md
+- хеш артефакта: совпадает · ontology/sources/gpk-375-5-consultant.md
+- редакция по данным узла: введена ФЗ от 09.04.2026 № 79-ФЗ (ред. от 28.12.2026) · сверено: 2026-12-31
+
 ### ГПК РФ, ст. 375.13 ч. 1 — основания отмены — ПОДТВЕРЖДЕНА
 
 - основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/29ab5468f6c9e7106113da2a0a4220b27f8394a2/
@@ -244,12 +290,11 @@
 - хеш артефакта: совпадает · ontology/sources/nk-333-19-consultant.md
 - редакция по данным узла: в ред. Федерального закона от 08.08.2024 N 259-ФЗ · сверено: 2026-12-31
 
-### Переходное правило: жалобы в кассационный суд общей юрисдикции до 10.05.2026 — по прежним правилам — ПОДТВЕРЖДЕНА
+### ФЗ № 79-ФЗ, ст. 3 — вступление в силу и переходное правило (жалобы до 10.05.2026 — по прежним правилам) — ПОДТВЕРЖДЕНА
 
-- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_39570/1628db67373408ae19306fde95a33565ea1d3832/
-- перекрёстный: НЕ НАЙДЕНА · https://www.consultant.ru/document/cons_doc_LAW_531168/3d0cac60971a511280cbba229d9b6329c07731f7/
-- артефакт: дословное совпадение · ontology/sources/gpk-375-1-consultant.md
-- хеш артефакта: совпадает · ontology/sources/gpk-375-1-consultant.md
+- основной: дословное совпадение · https://www.consultant.ru/document/cons_doc_LAW_531168/30b3f8c55f65557c253227a65b908cc075ce114a/
+- артефакт: дословное совпадение · ontology/sources/fz-79-2026-art3-consultant.md
+- хеш артефакта: совпадает · ontology/sources/fz-79-2026-art3-consultant.md
 - редакция по данным узла: не указана · сверено: 2026-12-31
 
 
@@ -773,7 +818,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
@@ -790,11 +835,11 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 
-- процедурный источник gosuslugi-filing: HTTP 200, прочитано через браузер (343 симв.), утверждение согласуется с живой страницей · https://www.gosuslugi.ru/help/faq/apply_court/2003202327
+- процедурный источник gosuslugi-filing: HTTP 200, прочитано через браузер (315 симв.), утверждение согласуется с живой страницей · https://www.gosuslugi.ru/help/faq/apply_court/2003202327
 - хеш артефакта gosuslugi-filing: совпадает · ontology/sources/gosuslugi-osparivanie-prikaza.md
 
 ## Узел sudebnyj-prikaz-umershij-dolzhnik — Судебный приказ в отношении умершего должника
@@ -1116,7 +1161,7 @@
 
 - основной: дословное совпадение · https://sudact.ru/law/postanovlenie-plenuma-verkhovnogo-suda-rf-ot-27122016_2/
 - артефакт: дословное совпадение · ontology/sources/ppvs-62-sudact.md
-- официальная публикация: HTTP 502 · https://www.vsrf.ru/Show_pdf.php?Id=11210
+- официальная публикация: HTTP ошибка: fetch failed · https://www.vsrf.ru/Show_pdf.php?Id=11210
 - хеш артефакта: совпадает · ontology/sources/ppvs-62-sudact.md
 - редакция по данным узла: ред. от 05.04.2022 · сверено: 2026-12-29
 

@@ -125,7 +125,7 @@ const result = await page.evalJs(`(() => {
     srokKasBox.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  // Пятый-б2 проход: узел кассации по ГПК (чекбокс srok_kass_propushchen) — ст. 376.1 ГПК.
+  // Пятый-б2 проход: узел кассации по ГПК (чекбокс srok_kass_propushchen) — ч. 2 ст. 375.2 ГПК.
   let srokKassBlocked = null;
   let srokKassDoc = null;
   let srokKassPresent = false;
@@ -142,6 +142,25 @@ const result = await page.evalJs(`(() => {
     srokKassDoc = document.getElementById('doc').textContent;
     srokKassBox.checked = false;
     srokKassBox.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  // Пятый-б3 проход: истёкший срок кассации без отметки блокирует документ; с отметкой и причиной — ходатайство.
+  let kassExpiredPresent = false;
+  let kassExpiredBlocked = null;
+  let kassExpiredFixedDoc = null;
+  if (srokKassBox && f.elements.data_vstupleniya) {
+    kassExpiredPresent = true;
+    const savedVstuplenie = f.elements.data_vstupleniya.value || YESTERDAY;
+    if (f.elements.prichina) set(f.elements.prichina, 'узнал о приказе поздно');
+    srokKassBox.checked = false; srokKassBox.dispatchEvent(new Event('change', { bubbles: true }));
+    set(f.elements.data_vstupleniya, '2020-01-01');
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    kassExpiredBlocked = document.getElementById('doc').textContent;
+    srokKassBox.checked = true; srokKassBox.dispatchEvent(new Event('change', { bubbles: true }));
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    kassExpiredFixedDoc = document.getElementById('doc').textContent;
+    srokKassBox.checked = false; srokKassBox.dispatchEvent(new Event('change', { bubbles: true }));
+    set(f.elements.data_vstupleniya, savedVstuplenie);
   }
 
   // Пятый-в проход: узел 8 (уменьшение сбора / освобождение). Проверяем варианты выбора требования.
@@ -201,6 +220,9 @@ const result = await page.evalJs(`(() => {
     srokKassBlocked,
     srokKassDoc,
     srokKassPresent,
+    kassExpiredBlocked,
+    kassExpiredFixedDoc,
+    kassExpiredPresent,
     umenshPresent,
     umenshOnlyDoc,
     osvobOnlyDoc,
@@ -260,6 +282,8 @@ const checks = [
   ['с причиной появляется ходатайство о восстановлении срока по КАС', /восстановить/.test(result.srokKasDoc ?? ''), !result.srokKasPresent],
   ['пропущенный срок кассации без причины блокирует документ', /не сформирован/.test(result.srokKassBlocked ?? ''), !result.srokKassPresent],
   ['с причиной появляется ходатайство о восстановлении срока кассации', /восстановить/.test(result.srokKassDoc ?? ''), !result.srokKassPresent],
+  ['истёкший срок кассации без отметки о пропуске блокирует документ', /не сформирован/.test(result.kassExpiredBlocked ?? ''), !result.kassExpiredPresent],
+  ['с отметкой и причиной при истёкшем сроке появляется ходатайство', /восстановить/.test(result.kassExpiredFixedDoc ?? ''), !result.kassExpiredPresent],
   ['без отметки о неизвещении основание срока — день постановления/действия', /вынесено \(действие совершено\)/.test(result.doc ?? ''), !result.neIzvPresent],
   ['отметка «не извещали» меняет основание срока на день, когда узнал', /стало известно/.test(result.neIzvDoc ?? ''), !result.neIzvPresent],
   ['узел 8: выбор «уменьшить» даёт требование с расчётом одной четверти', /ПРОШУ:\s*1\.\s*Уменьшить размер исполнительского сбора/.test(result.umenshOnlyDoc ?? '') && /43\s*800,38/.test(result.umenshOnlyDoc ?? ''), !result.umenshPresent],
