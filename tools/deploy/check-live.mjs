@@ -17,6 +17,7 @@ const paths = process.argv.length > 3
       '/sudebnyj-prikaz-umershij-dolzhnik/',
       '/osparivanie-postanovleniya-o-vzyskanii-sbora/',
       '/umenshenie-ili-osvobozhdenie-ot-sbora/',
+      '/obzhalovanie-prikaza-v-kassacii/',
       '/favicon.ico',
       '/favicon.svg',
       '/apple-touch-icon.png',
