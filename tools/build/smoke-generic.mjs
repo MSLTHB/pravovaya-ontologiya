@@ -209,6 +209,7 @@ const result = await page.evalJs(`(() => {
   const srokKassApkBox = f.elements.srok_kass_apk_propushchen;
   if (srokKassApkBox) {
     srokKassApkPresent = true;
+    for (const el of moneyInputs) set(el, '58400,50');
     if (f.elements.prichina) set(f.elements.prichina, '');
     srokKassApkBox.checked = true; srokKassApkBox.dispatchEvent(new Event('change', { bubbles: true }));
     f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -220,6 +221,7 @@ const result = await page.evalJs(`(() => {
   }
   if (srokKassApkBox && f.elements.data_vstupleniya) {
     kassApkExpiredPresent = true;
+    for (const el of moneyInputs) set(el, '58400,50');
     const savedVstuplenieApk = f.elements.data_vstupleniya.value || YESTERDAY;
     if (f.elements.prichina) set(f.elements.prichina, 'узнал о приказе поздно');
     srokKassApkBox.checked = false; srokKassApkBox.dispatchEvent(new Event('change', { bubbles: true }));

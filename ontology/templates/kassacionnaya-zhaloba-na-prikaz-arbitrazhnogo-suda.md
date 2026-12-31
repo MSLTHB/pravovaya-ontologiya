@@ -4,7 +4,7 @@ title: "Кассационная жалоба на судебный приказ
 status: verified
 legal_basis: ["АПК РФ ст. 42, 114, 229.5, 275–277, 287, 288, 288.1", "НК РФ ст. 11, подп. 19 п. 1 ст. 333.21", "ППВС РФ № 62 п. 42–44", "Приказ Судебного департамента № 252"]
 checked_at: "2026-12-31"
-fields: [sud, sud_pervoy, zayavitel, polozhenie, adres, inn, ogrn, dolzhnik, vzyskatel, nomer_dela, data_prikaza, data_vstupleniya, osnovaniya, srok_kass_apk_propushchen, prichina, dopolnitelno, podpisant, prilozheniya]
+fields: [sud, sud_pervoy, zayavitel, polozhenie, adres, inn, ogrn, dolzhnik, vzyskatel, nomer_dela, data_prikaza, summa, data_vstupleniya, osnovaniya, srok_kass_apk_propushchen, prichina, dopolnitelno, podpisant, prilozheniya]
 ---
 
 {{sud}}
@@ -22,7 +22,7 @@ fields: [sud, sud_pervoy, zayavitel, polozhenie, adres, inn, ogrn, dolzhnik, vzy
 на судебный приказ
 
 Судебным приказом от {{data_prikaza}} по делу № {{nomer_dela}} с должника взыскано
-в пользу {{vzyskatel}} денежных средств. Приказ вступил в законную силу {{data_vstupleniya}}.
+в пользу {{vzyskatel}} {{summa}}. Приказ вступил в законную силу {{data_vstupleniya}}.
 
 Основания для пересмотра в порядке кассационного производства:
 {{osnovaniya}}
