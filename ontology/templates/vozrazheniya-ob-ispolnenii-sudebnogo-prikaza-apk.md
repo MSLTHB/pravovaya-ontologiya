@@ -2,7 +2,7 @@
 id: vozrazheniya-ob-ispolnenii-sudebnogo-prikaza-apk
 title: "Возражения относительно исполнения судебного приказа (арбитражный суд)"
 status: verified
-legal_basis: ["АПК РФ гл. 29.1, ст. 229.1, 229.5, 229.6", "АПК РФ ст. 4, 113, 117, 325, 326", "ППВС РФ № 62 п. 31, 33, 34", "Приказ Судебного департамента № 252"]
+legal_basis: ["АПК РФ гл. 29.1, ст. 229.1, 229.5, 229.6", "АПК РФ ст. 4, 113, 117, 131, 325, 326", "ППВС РФ № 62 п. 31, 33, 34", "Приказ Судебного департамента № 252"]
 checked_at: "2026-12-31"
 fields: [sud, zayavitel, adres, inn, ogrn, vzyskatel, nomer_dela, data_prikaza, summa, data_polucheniya, osnovaniya, srok_apk_propushchen, prichina, podpisant, prilozheniya]
 ---
