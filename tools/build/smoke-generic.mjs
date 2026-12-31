@@ -199,6 +199,40 @@ const result = await page.evalJs(`(() => {
     set(f.elements.data_polucheniya, savedPolucheniya);
   }
 
+  // Пятый-б5 проход: арбитражная кассация (srok_kass_apk_propushchen) — ч. 2 ст. 276 АПК РФ.
+  let srokKassApkBlocked = null;
+  let srokKassApkDoc = null;
+  let srokKassApkPresent = false;
+  let kassApkExpiredPresent = false;
+  let kassApkExpiredBlocked = null;
+  let kassApkExpiredFixedDoc = null;
+  const srokKassApkBox = f.elements.srok_kass_apk_propushchen;
+  if (srokKassApkBox) {
+    srokKassApkPresent = true;
+    if (f.elements.prichina) set(f.elements.prichina, '');
+    srokKassApkBox.checked = true; srokKassApkBox.dispatchEvent(new Event('change', { bubbles: true }));
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    srokKassApkBlocked = document.getElementById('doc').textContent;
+    if (f.elements.prichina) set(f.elements.prichina, 'узнал о приказе поздно');
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    srokKassApkDoc = document.getElementById('doc').textContent;
+    srokKassApkBox.checked = false; srokKassApkBox.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  if (srokKassApkBox && f.elements.data_vstupleniya) {
+    kassApkExpiredPresent = true;
+    const savedVstuplenieApk = f.elements.data_vstupleniya.value || YESTERDAY;
+    if (f.elements.prichina) set(f.elements.prichina, 'узнал о приказе поздно');
+    srokKassApkBox.checked = false; srokKassApkBox.dispatchEvent(new Event('change', { bubbles: true }));
+    set(f.elements.data_vstupleniya, '2020-01-01');
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    kassApkExpiredBlocked = document.getElementById('doc').textContent;
+    srokKassApkBox.checked = true; srokKassApkBox.dispatchEvent(new Event('change', { bubbles: true }));
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    kassApkExpiredFixedDoc = document.getElementById('doc').textContent;
+    srokKassApkBox.checked = false; srokKassApkBox.dispatchEvent(new Event('change', { bubbles: true }));
+    set(f.elements.data_vstupleniya, savedVstuplenieApk);
+  }
+
   // Пятый-в проход: узел 8 (уменьшение сбора / освобождение). Проверяем варианты выбора требования.
   let umenshPresent = false;
   let umenshOnlyDoc = null;
@@ -265,6 +299,12 @@ const result = await page.evalJs(`(() => {
     apkExpiredBlocked,
     apkExpiredFixedDoc,
     apkExpiredPresent,
+    srokKassApkBlocked,
+    srokKassApkDoc,
+    srokKassApkPresent,
+    kassApkExpiredBlocked,
+    kassApkExpiredFixedDoc,
+    kassApkExpiredPresent,
     umenshPresent,
     umenshOnlyDoc,
     osvobOnlyDoc,
@@ -306,7 +346,7 @@ const checks = [
   ['документ сформирован (есть текст)', doc.length > 200],
   ['не осталось незаполненных переменных', !/\{\{/.test(doc)],
   ['в документе есть просительная часть', /ПРОШУ/.test(doc)],
-  ['в документе есть ссылка на норму', /ГПК РФ|ГК РФ|Пленума Верховного Суда|Федерального закона|Кодекса Российской Федерации/.test(doc)],
+  ['в документе есть ссылка на норму', /ГПК РФ|ГК РФ|АПК РФ|КАС РФ|Пленума Верховного Суда|Федерального закона|[Кк]одекса Российской Федерации/.test(doc)],
   ['срок показан или явно сказано, что его нет', /Последний день подачи|Рабочих дней|Срок истёк|Дата получения в будущем|Указанная дата в будущем|не устанавливает срока/.test((result.term ?? '') + (result.pageText ?? ''))],
   ['правовые цитаты на странице есть', (result.legalQuotes ?? 0) >= 5],
   ['ссылки на источники есть', (result.sourceLinks ?? []).length >= 5],
@@ -330,6 +370,10 @@ const checks = [
   ['с причиной появляется обоснование невозможности (АПК)', /[Нн]евозможность/.test(result.srokApkDoc ?? ''), !result.srokApkPresent],
   ['истёкший срок возражений в арбитражный суд без отметки блокирует документ', /не сформирован/.test(result.apkExpiredBlocked ?? ''), !result.apkExpiredPresent],
   ['с отметкой и причиной при истёкшем сроке появляется обоснование (АПК)', /[Нн]евозможность/.test(result.apkExpiredFixedDoc ?? ''), !result.apkExpiredPresent],
+  ['срок кассации на арбитражный приказ без причины блокирует документ', /не сформирован/.test(result.srokKassApkBlocked ?? ''), !result.srokKassApkPresent],
+  ['с причиной появляется ходатайство о восстановлении срока кассации (АПК)', /восстановить/.test(result.srokKassApkDoc ?? ''), !result.srokKassApkPresent],
+  ['истёкший срок кассации на арбитражный приказ без отметки блокирует документ', /не сформирован/.test(result.kassApkExpiredBlocked ?? ''), !result.kassApkExpiredPresent],
+  ['с отметкой и причиной при истёкшем сроке появляется ходатайство (АПК)', /восстановить/.test(result.kassApkExpiredFixedDoc ?? ''), !result.kassApkExpiredPresent],
   ['без отметки о неизвещении основание срока — день постановления/действия', /вынесено \(действие совершено\)/.test(result.doc ?? ''), !result.neIzvPresent],
   ['отметка «не извещали» меняет основание срока на день, когда узнал', /стало известно/.test(result.neIzvDoc ?? ''), !result.neIzvPresent],
   ['узел 8: выбор «уменьшить» даёт требование с расчётом одной четверти', /ПРОШУ:\s*1\.\s*Уменьшить размер исполнительского сбора/.test(result.umenshOnlyDoc ?? '') && /43\s*800,38/.test(result.umenshOnlyDoc ?? ''), !result.umenshPresent],

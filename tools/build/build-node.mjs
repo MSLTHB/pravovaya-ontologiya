@@ -101,6 +101,8 @@ function build(node, templateText, calendar, allNodes) {
   const hasSrokKass = (node.field_defs ?? []).some((f) => f.id === 'srok_kass_propushchen');
   // Узел арбитражных возражений: обоснование невозможности подать возражения вовремя (чекбокс srok_apk_propushchen, ч. 5 ст. 229.5 АПК).
   const hasSrokApk = (node.field_defs ?? []).some((f) => f.id === 'srok_apk_propushchen');
+  // Узел кассации на судебный приказ арбитражного суда: ходатайство о восстановлении срока (чекбокс srok_kass_apk_propushchen, ч. 2 ст. 276 АПК).
+  const hasSrokKassApk = (node.field_defs ?? []).some((f) => f.id === 'srok_kass_apk_propushchen');
   // Узел про уменьшение сбора или освобождение от его взыскания: заявитель выбирает требование.
   const hasProshuUmenshit = (node.field_defs ?? []).some((f) => f.id === 'proshu_umenshit');
   const hasProshuOsvobodit = (node.field_defs ?? []).some((f) => f.id === 'proshu_osvobodit');
@@ -213,6 +215,7 @@ ${related(allNodes, node.id)}
   var HAS_SROK_KAS = ${hasSrokKas ? 'true' : 'false'};
   var HAS_SROK_KASS = ${hasSrokKass ? 'true' : 'false'};
   var HAS_SROK_APK = ${hasSrokApk ? 'true' : 'false'};
+  var HAS_SROK_KASS_APK = ${hasSrokKassApk ? 'true' : 'false'};
   var HAS_PROSHU_UMENSHIT = ${hasProshuUmenshit ? 'true' : 'false'};
   var HAS_PROSHU_OSVOBODIT = ${hasProshuOsvobodit ? 'true' : 'false'};
   var CAL_DATES = ${JSON.stringify(calDates)};
@@ -363,6 +366,17 @@ ${related(allNodes, node.id)}
       'возражения по существу и отменить судебный приказ.\\n';
   }
 
+  function srokKassApkBlock(data){
+    if (!HAS_SROK_KASS_APK || !data.srok_kass_apk_propushchen) return '';
+    var prichina = data.prichina && String(data.prichina).trim() ? String(data.prichina).trim() : '___';
+    return 'Одновременно прошу восстановить пропущенный срок подачи кассационной жалобы. Причины пропуска: ' + prichina + '.\\n' +
+      'В силу части 2 статьи 276 Арбитражного процессуального кодекса Российской Федерации пропущенный по не зависящим\\n' +
+      'от заявителя причинам срок подачи кассационной жалобы может быть восстановлен арбитражным судом кассационной\\n' +
+      'инстанции, если ходатайство подано не позднее чем через шесть месяцев со дня вступления в законную силу\\n' +
+      'судебного приказа (для лица, указанного в статье 42 АПК РФ, — со дня, когда это лицо узнало или должно было\\n' +
+      'узнать о нарушении его прав). Ходатайство рассматривается по правилам статьи 117 АПК РФ.\\n';
+  }
+
   function parseMoneyStrict(v){
     var raw = String(v === undefined || v === null ? '' : v).trim();
     if (!raw || !/^[\\d\\s\\u00a0\\u202f.,]+$/.test(raw)) return NaN;
@@ -422,6 +436,7 @@ ${related(allNodes, node.id)}
       if (key === 'srok_kas_block') return srokKasBlock(data);
       if (key === 'srok_kass_block') return srokKassBlock(data);
       if (key === 'srok_apk_block') return srokApkBlock(data);
+      if (key === 'srok_kass_apk_block') return srokKassApkBlock(data);
       if (key === 'vid_trebovaniya') return vidTrebovaniya(data);
       if (key === 'prosba_block') return prosbaBlock(data);
       if (key === 'dolzhnik_line') return data.dolzhnik && String(data.dolzhnik).trim() ? 'Должник: ' + String(data.dolzhnik).trim() + '\\n' : '';
@@ -451,7 +466,9 @@ ${related(allNodes, node.id)}
     var head;
     if (info.expired){
       var expiredNote;
-      if (HAS_SROK_KASS) {
+      if (HAS_SROK_KASS_APK) {
+        expiredNote = 'Срок подачи кассационной жалобы истёк. Отметьте поле «Срок подачи кассационной жалобы пропущен» и укажите причину — в жалобу будет добавлено ходатайство о восстановлении срока (ч. 2 ст. 276 АПК РФ).';
+      } else if (HAS_SROK_KASS) {
         expiredNote = 'Срок подачи кассационной жалобы истёк. Отметьте поле «Срок подачи кассационной жалобы пропущен» и укажите причину — в жалобу будет добавлено ходатайство о восстановлении срока (ч. 2 ст. 375.2 ГПК РФ).';
       } else if (HAS_SROK_APK) {
         expiredNote = 'Срок на возражения истёк. Отметьте поле «Срок на возражения пропущен» и укажите причину — в возражения будет добавлено обоснование невозможности представить их в срок (ч. 5 ст. 229.5 АПК РФ).';
@@ -556,6 +573,28 @@ ${related(allNodes, node.id)}
         if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Заполните поле «Причина, по которой возражения не удалось подать вовремя».</span>';
         var prichinaElApk = form.elements.prichina;
         if (prichinaElApk && prichinaElApk.focus) prichinaElApk.focus();
+        return;
+      }
+    }
+    // Срок кассации на арбитражный приказ истёк без отметки: без ходатайства о восстановлении жалобу вернут (ч. 2 ст. 276 АПК РФ).
+    if (HAS_SROK_KASS_APK && info && info.expired && form.elements.srok_kass_apk_propushchen && !form.elements.srok_kass_apk_propushchen.checked){
+      doc.textContent = 'Документ не сформирован: срок подачи кассационной жалобы истёк. Отметьте поле «Срок подачи кассационной жалобы пропущен» и укажите причину — тогда в жалобу будет добавлено ходатайство о восстановлении срока (часть 2 статьи 276 АПК РФ). Без такой просьбы жалобу вернут.';
+      built = false;
+      printBtn.disabled = true;
+      if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Срок истёк: отметьте поле «Срок подачи кассационной жалобы пропущен» и укажите причину.</span>';
+      var srokKassApkEl = form.elements.srok_kass_apk_propushchen;
+      if (srokKassApkEl && srokKassApkEl.focus) srokKassApkEl.focus();
+      return;
+    }
+    // Срок кассации на арбитражный приказ пропущен: ходатайство о восстановлении по ч. 2 ст. 276 АПК обязано быть обоснованным.
+    if (HAS_SROK_KASS_APK && form.elements.srok_kass_apk_propushchen && form.elements.srok_kass_apk_propushchen.checked){
+      if (!String(data.prichina || '').trim()){
+        doc.textContent = 'Документ не сформирован: если срок подачи кассационной жалобы пропущен, нужно указать причину, не зависящую от заявителя, и просить о восстановлении срока; ходатайство подаётся не позднее чем через шесть месяцев со дня вступления приказа в законную силу (часть 2 статьи 276 АПК РФ).';
+        built = false;
+        printBtn.disabled = true;
+        if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Заполните поле «Причина пропуска срока подачи кассационной жалобы».</span>';
+        var prichinaElKassApk = form.elements.prichina;
+        if (prichinaElKassApk && prichinaElKassApk.focus) prichinaElKassApk.focus();
         return;
       }
     }
