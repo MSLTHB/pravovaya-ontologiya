@@ -327,8 +327,10 @@ ${related(allNodes, node.id)}
     return isFinite(n) ? n : NaN;
   }
 
-  function computedMoney(n){
-    return n.toLocaleString('ru-RU', {maximumFractionDigits: 2}) + ' руб';
+  function computedMoney(raw, n){
+    // Как и money(): если в исходной сумме были копейки, показываем два знака (58 400,50, а не 58 400,5).
+    var kopeck = /[.,]\\d{1,2}$/.test(String(raw === undefined || raw === null ? '' : raw).replace(/[\\s\\u00a0\\u202f]/g, ''));
+    return n.toLocaleString('ru-RU', {minimumFractionDigits: kopeck ? 2 : 0, maximumFractionDigits: 2}) + ' руб';
   }
 
   function vidTrebovaniya(data){
@@ -348,8 +350,12 @@ ${related(allNodes, node.id)}
       var line = 'Уменьшить размер исполнительского сбора, установленного постановлением от ' +
         (fmt(data.data_postanovleniya) || '___') + ' № ' + (data.nomer_postanovleniya || '___') +
         ', на одну четверть';
-      if (isFinite(s)) line += ' — с ' + computedMoney(s) + ' до ' + computedMoney(s * 0.75);
-      items.push(line + '.');
+      if (isFinite(s)) {
+        line += ' — с ' + computedMoney(data.summa_sbora, s) + '. до ' + computedMoney(data.summa_sbora, s * 0.75) + '.';
+        items.push(line);
+      } else {
+        items.push(line + '.');
+      }
     }
     if (o) items.push('Освободить от взыскания исполнительского сбора.');
     var out = [];
