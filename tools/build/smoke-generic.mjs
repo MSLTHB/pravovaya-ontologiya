@@ -43,6 +43,12 @@ const result = await page.evalJs(`(() => {
   }
   // Обязательные чекбоксы (если есть) — отмечаем
   for (const el of f.elements) if (el.type === 'checkbox' && el.required) { el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); }
+  // Узел 8: требование нужно выбрать — если ничего не отмечено, отмечаем «уменьшить».
+  const umBox = f.elements.proshu_umenshit;
+  const osvBox = f.elements.proshu_osvobodit;
+  if ((umBox || osvBox) && !(umBox && umBox.checked) && !(osvBox && osvBox.checked) && umBox) {
+    umBox.checked = true; umBox.dispatchEvent(new Event('change', { bubbles: true }));
+  }
 
   f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   const first = document.getElementById('doc').textContent;
@@ -119,6 +125,35 @@ const result = await page.evalJs(`(() => {
     srokKasBox.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  // Пятый-в проход: узел 8 (уменьшение сбора / освобождение). Проверяем варианты выбора требования.
+  let umenshPresent = false;
+  let umenshOnlyDoc = null;
+  let osvobOnlyDoc = null;
+  let obaDoc = null;
+  let netTrebDoc = null;
+  if (umBox || osvBox) {
+    umenshPresent = true;
+    for (const el of moneyInputs) set(el, '58400,50');
+    if (osvBox) { osvBox.checked = false; osvBox.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (umBox) { umBox.checked = true; umBox.dispatchEvent(new Event('change', { bubbles: true })); }
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    umenshOnlyDoc = document.getElementById('doc').textContent;
+    if (osvBox && umBox) {
+      umBox.checked = false; umBox.dispatchEvent(new Event('change', { bubbles: true }));
+      osvBox.checked = true; osvBox.dispatchEvent(new Event('change', { bubbles: true }));
+      f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      osvobOnlyDoc = document.getElementById('doc').textContent;
+      umBox.checked = true; umBox.dispatchEvent(new Event('change', { bubbles: true }));
+      f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      obaDoc = document.getElementById('doc').textContent;
+      umBox.checked = false; umBox.dispatchEvent(new Event('change', { bubbles: true }));
+      osvBox.checked = false; osvBox.dispatchEvent(new Event('change', { bubbles: true }));
+      f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      netTrebDoc = document.getElementById('doc').textContent;
+      umBox.checked = true; umBox.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
   // Шестой проход: узел ФЗ-229 (чекбокс ne_izveshchen) — два основания начала срока по ст. 122.
   let neIzvDoc = null;
   let neIzvPresent = false;
@@ -144,6 +179,11 @@ const result = await page.evalJs(`(() => {
     srokKasBlocked,
     srokKasDoc,
     srokKasPresent,
+    umenshPresent,
+    umenshOnlyDoc,
+    osvobOnlyDoc,
+    obaDoc,
+    netTrebDoc,
     neIzvDoc,
     neIzvPresent,
     moneyFieldCount: moneyInputs.length,
@@ -198,6 +238,10 @@ const checks = [
   ['с причиной появляется ходатайство о восстановлении срока по КАС', /восстановить/.test(result.srokKasDoc ?? ''), !result.srokKasPresent],
   ['без отметки о неизвещении основание срока — день постановления/действия', /вынесено \(действие совершено\)/.test(result.doc ?? ''), !result.neIzvPresent],
   ['отметка «не извещали» меняет основание срока на день, когда узнал', /стало известно/.test(result.neIzvDoc ?? ''), !result.neIzvPresent],
+  ['узел 8: выбор «уменьшить» даёт требование с расчётом одной четверти', /ПРОШУ:\s*1\.\s*Уменьшить размер исполнительского сбора/.test(result.umenshOnlyDoc ?? '') && /43\s*800,38/.test(result.umenshOnlyDoc ?? ''), !result.umenshPresent],
+  ['узел 8: выбор «освободить» убирает требование об уменьшении', /ПРОШУ:\s*1\.\s*Освободить от взыскания/.test(result.osvobOnlyDoc ?? '') && !/1\.\s*Уменьшить размер исполнительского сбора/.test(result.osvobOnlyDoc ?? ''), !result.umenshPresent],
+  ['узел 8: оба требования выводятся вместе', /1\.\s*Уменьшить размер исполнительского сбора[\s\S]*2\.\s*Освободить от взыскания/.test(result.obaDoc ?? ''), !result.umenshPresent],
+  ['узел 8: без выбора требования документ не формируется', /не сформирован/.test(result.netTrebDoc ?? ''), !result.umenshPresent],
 ];
 
 let failed = 0;

@@ -95,6 +95,9 @@ function build(node, templateText, calendar, allNodes) {
   const hasSrok = (node.field_defs ?? []).some((f) => f.id === 'srok_propushchen');
   // Узел КАС РФ: ходатайство о восстановлении срока обращения в суд (чекбокс srok_kas_propushchen).
   const hasSrokKas = (node.field_defs ?? []).some((f) => f.id === 'srok_kas_propushchen');
+  // Узел про уменьшение сбора или освобождение от его взыскания: заявитель выбирает требование.
+  const hasProshuUmenshit = (node.field_defs ?? []).some((f) => f.id === 'proshu_umenshit');
+  const hasProshuOsvobodit = (node.field_defs ?? []).some((f) => f.id === 'proshu_osvobodit');
   const audited = node.audit?.status === 'approved';
   // Текст карточки для заявлений, для которых закон не устанавливает срока. Можно задать в узле
   // (deadline.no_term_note), чтобы отразить судебную практику (поворот исполнения и исковая давность).
@@ -201,6 +204,8 @@ ${related(allNodes, node.id)}
   var HAS_ISK = ${hasIsk ? 'true' : 'false'};
   var HAS_SROK = ${hasSrok ? 'true' : 'false'};
   var HAS_SROK_KAS = ${hasSrokKas ? 'true' : 'false'};
+  var HAS_PROSHU_UMENSHIT = ${hasProshuUmenshit ? 'true' : 'false'};
+  var HAS_PROSHU_OSVOBODIT = ${hasProshuOsvobodit ? 'true' : 'false'};
   var CAL_DATES = ${JSON.stringify(calDates)};
   var CAL_YEARS = ${JSON.stringify(coveredYears)};
   var HOLIDAYS = new Set(CAL_DATES);
@@ -315,6 +320,43 @@ ${related(allNodes, node.id)}
       'по уважительной причине срок подачи административного искового заявления может быть восстановлен судом.\\n';
   }
 
+  function parseMoneyStrict(v){
+    var raw = String(v === undefined || v === null ? '' : v).trim();
+    if (!raw || !/^[\\d\\s\\u00a0\\u202f.,]+$/.test(raw)) return NaN;
+    var n = Number(raw.replace(/[\\s\\u00a0\\u202f]/g, '').replace(',', '.'));
+    return isFinite(n) ? n : NaN;
+  }
+
+  function computedMoney(n){
+    return n.toLocaleString('ru-RU', {maximumFractionDigits: 2}) + ' руб';
+  }
+
+  function vidTrebovaniya(data){
+    var u = HAS_PROSHU_UMENSHIT && data.proshu_umenshit;
+    var o = HAS_PROSHU_OSVOBODIT && data.proshu_osvobodit;
+    if (u && o) return 'об уменьшении размера исполнительского сбора и об освобождении от его взыскания';
+    if (o) return 'об освобождении от взыскания исполнительского сбора';
+    return 'об уменьшении размера исполнительского сбора';
+  }
+
+  function prosbaBlock(data){
+    var u = HAS_PROSHU_UMENSHIT && data.proshu_umenshit;
+    var o = HAS_PROSHU_OSVOBODIT && data.proshu_osvobodit;
+    var items = [];
+    if (u){
+      var s = parseMoneyStrict(data.summa_sbora);
+      var line = 'Уменьшить размер исполнительского сбора, установленного постановлением от ' +
+        (fmt(data.data_postanovleniya) || '___') + ' № ' + (data.nomer_postanovleniya || '___') +
+        ', на одну четверть';
+      if (isFinite(s)) line += ' — с ' + computedMoney(s) + ' до ' + computedMoney(s * 0.75);
+      items.push(line + '.');
+    }
+    if (o) items.push('Освободить от взыскания исполнительского сбора.');
+    var out = [];
+    for (var i = 0; i < items.length; i++) out.push((i + 1) + '. ' + items[i]);
+    return 'ПРОШУ:\\n' + out.join('\\n');
+  }
+
   function aktaLine(data){
     // Дата обжалуемого постановления (действия) необязательна: если её нет — строка исчезает целиком.
     if (!data.data_akta || !String(data.data_akta).trim()) return '';
@@ -329,6 +371,8 @@ ${related(allNodes, node.id)}
       if (key === 'isk_line') return iskLine(data);
       if (key === 'srok_block') return srokBlock(data);
       if (key === 'srok_kas_block') return srokKasBlock(data);
+      if (key === 'vid_trebovaniya') return vidTrebovaniya(data);
+      if (key === 'prosba_block') return prosbaBlock(data);
       if (key === 'izvestie_line') return izvestieLine(data);
       if (key === 'akta_line') return aktaLine(data);
       var v = data[key];
@@ -391,6 +435,14 @@ ${related(allNodes, node.id)}
       if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Проверьте суммы: принимаются только числа.</span>';
       var moneyEl = form.elements[badMoney[0]];
       if (moneyEl && moneyEl.focus) moneyEl.focus();
+      return;
+    }
+    // Узел 8: нужно выбрать хотя бы одно требование — уменьшить сбор или освободить от него.
+    if ((HAS_PROSHU_UMENSHIT || HAS_PROSHU_OSVOBODIT) && !(data.proshu_umenshit || data.proshu_osvobodit)){
+      doc.textContent = 'Документ не сформирован: отметьте, что просите, — уменьшить размер исполнительского сбора или освободить от его взыскания (можно оба требования).';
+      built = false;
+      printBtn.disabled = true;
+      if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Выберите хотя бы одно требование: уменьшить сбор или освободить от него.</span>';
       return;
     }
     // По иску взыскателя возбуждено производство: поворот исполнения не допускается (п. 35 ППВС № 62),
