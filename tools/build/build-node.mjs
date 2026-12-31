@@ -97,6 +97,8 @@ function build(node, templateText, calendar, allNodes) {
   const hasSrok = (node.field_defs ?? []).some((f) => f.id === 'srok_propushchen');
   // Узел КАС РФ: ходатайство о восстановлении срока обращения в суд (чекбокс srok_kas_propushchen).
   const hasSrokKas = (node.field_defs ?? []).some((f) => f.id === 'srok_kas_propushchen');
+  // Узел кассации по ГПК: ходатайство о восстановлении срока (чекбокс srok_kass_propushchen, ст. 376.1 ГПК).
+  const hasSrokKass = (node.field_defs ?? []).some((f) => f.id === 'srok_kass_propushchen');
   // Узел про уменьшение сбора или освобождение от его взыскания: заявитель выбирает требование.
   const hasProshuUmenshit = (node.field_defs ?? []).some((f) => f.id === 'proshu_umenshit');
   const hasProshuOsvobodit = (node.field_defs ?? []).some((f) => f.id === 'proshu_osvobodit');
@@ -207,6 +209,7 @@ ${related(allNodes, node.id)}
   var HAS_ISK = ${hasIsk ? 'true' : 'false'};
   var HAS_SROK = ${hasSrok ? 'true' : 'false'};
   var HAS_SROK_KAS = ${hasSrokKas ? 'true' : 'false'};
+  var HAS_SROK_KASS = ${hasSrokKass ? 'true' : 'false'};
   var HAS_PROSHU_UMENSHIT = ${hasProshuUmenshit ? 'true' : 'false'};
   var HAS_PROSHU_OSVOBODIT = ${hasProshuOsvobodit ? 'true' : 'false'};
   var CAL_DATES = ${JSON.stringify(calDates)};
@@ -337,6 +340,15 @@ ${related(allNodes, node.id)}
       'по уважительной причине срок подачи административного искового заявления может быть восстановлен судом.\\n';
   }
 
+  function srokKassBlock(data){
+    if (!HAS_SROK_KASS || !data.srok_kass_propushchen) return '';
+    var prichina = data.prichina && String(data.prichina).trim() ? String(data.prichina).trim() : '___';
+    return 'Одновременно прошу восстановить пропущенный срок подачи кассационной жалобы. Причина пропуска: ' + prichina + '.\\n' +
+      'В силу части 2 статьи 376.1 Гражданского процессуального кодекса Российской Федерации пропущенный по причинам,\\n' +
+      'признанным судом уважительными, срок подачи кассационной жалобы может быть восстановлен судьёй кассационного суда\\n' +
+      'общей юрисдикции.\\n';
+  }
+
   function parseMoneyStrict(v){
     var raw = String(v === undefined || v === null ? '' : v).trim();
     if (!raw || !/^[\\d\\s\\u00a0\\u202f.,]+$/.test(raw)) return NaN;
@@ -394,6 +406,7 @@ ${related(allNodes, node.id)}
       if (key === 'isk_line') return iskLine(data);
       if (key === 'srok_block') return srokBlock(data);
       if (key === 'srok_kas_block') return srokKasBlock(data);
+      if (key === 'srok_kass_block') return srokKassBlock(data);
       if (key === 'vid_trebovaniya') return vidTrebovaniya(data);
       if (key === 'prosba_block') return prosbaBlock(data);
       if (key === 'izvestie_line') return izvestieLine(data);
@@ -421,11 +434,16 @@ ${related(allNodes, node.id)}
     var human = info.last.toLocaleDateString('ru-RU');
     var head;
     if (info.expired){
+      var expiredNote;
+      if (HAS_SROK_KASS) {
+        expiredNote = 'Срок подачи кассационной жалобы истёк. Отметьте поле «Срок подачи кассационной жалобы пропущен» и укажите причину — в жалобу будет добавлено ходатайство о восстановлении срока (ч. 2 ст. 376.1 ГПК РФ).';
+      } else if (HAS_PROPUSK) {
+        expiredNote = 'Документ дополняется ходатайством о восстановлении срока: без причины и приложений возражения вернут (ч. 2 ст. 129 ГПК РФ, п. 33–34 ППВС № 62).';
+      } else {
+        expiredNote = 'Проверьте, что причина пропуска и подтверждающие документы указаны (п. 33–34 ППВС № 62).';
+      }
       head = 'Последний день подачи по вашим данным: <b>' + human + '</b>. ' +
-        '<span style="color:var(--stop)">Срок истёк. ' +
-        (HAS_PROPUSK
-          ? 'Документ дополняется ходатайством о восстановлении срока: без причины и приложений возражения вернут (ч. 2 ст. 129 ГПК РФ, п. 33–34 ППВС № 62).'
-          : 'Проверьте, что причина пропуска и подтверждающие документы указаны (п. 33–34 ППВС № 62).') + '</span>';
+        '<span style="color:var(--stop)">Срок истёк. ' + expiredNote + '</span>';
     } else {
       head = 'Последний день подачи по вашим данным: <b>' + human + '</b>. ' +
         '<span style="color:var(--ok)">' + (COUNT_MODE === 'calendar' ? 'Календарных дней в запасе: ' : 'Рабочих дней в запасе: ') + info.remaining + '</span>' +
@@ -498,6 +516,18 @@ ${related(allNodes, node.id)}
         if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Заполните поле «Причина пропуска срока обращения в суд».</span>';
         var prichinaElKas = form.elements.prichina;
         if (prichinaElKas && prichinaElKas.focus) prichinaElKas.focus();
+        return;
+      }
+    }
+    // Срок кассации пропущен: ходатайство о восстановлении по ст. 376.1 ГПК обязано быть обоснованным.
+    if (HAS_SROK_KASS && form.elements.srok_kass_propushchen && form.elements.srok_kass_propushchen.checked){
+      if (!String(data.prichina || '').trim()){
+        doc.textContent = 'Документ не сформирован: если срок подачи кассационной жалобы пропущен, нужно указать уважительную причину и просить о восстановлении срока (часть 2 статьи 376.1 ГПК РФ).';
+        built = false;
+        printBtn.disabled = true;
+        if (termBox) termBox.innerHTML = '<span style="color:var(--stop)">Заполните поле «Причина пропуска срока подачи кассационной жалобы».</span>';
+        var prichinaElKass = form.elements.prichina;
+        if (prichinaElKass && prichinaElKass.focus) prichinaElKass.focus();
         return;
       }
     }

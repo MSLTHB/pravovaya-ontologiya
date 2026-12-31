@@ -125,6 +125,25 @@ const result = await page.evalJs(`(() => {
     srokKasBox.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  // Пятый-б2 проход: узел кассации по ГПК (чекбокс srok_kass_propushchen) — ст. 376.1 ГПК.
+  let srokKassBlocked = null;
+  let srokKassDoc = null;
+  let srokKassPresent = false;
+  const srokKassBox = f.elements.srok_kass_propushchen;
+  if (srokKassBox) {
+    srokKassPresent = true;
+    if (f.elements.prichina) set(f.elements.prichina, '');
+    srokKassBox.checked = true;
+    srokKassBox.dispatchEvent(new Event('change', { bubbles: true }));
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    srokKassBlocked = document.getElementById('doc').textContent;
+    if (f.elements.prichina) set(f.elements.prichina, 'узнал о приказе поздно');
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    srokKassDoc = document.getElementById('doc').textContent;
+    srokKassBox.checked = false;
+    srokKassBox.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
   // Пятый-в проход: узел 8 (уменьшение сбора / освобождение). Проверяем варианты выбора требования.
   let umenshPresent = false;
   let umenshOnlyDoc = null;
@@ -179,6 +198,9 @@ const result = await page.evalJs(`(() => {
     srokKasBlocked,
     srokKasDoc,
     srokKasPresent,
+    srokKassBlocked,
+    srokKassDoc,
+    srokKassPresent,
     umenshPresent,
     umenshOnlyDoc,
     osvobOnlyDoc,
@@ -236,6 +258,8 @@ const checks = [
   ['с причиной появляется ходатайство о восстановлении срока', /восстановить/.test(result.srokDoc ?? ''), !result.srokPresent],
   ['пропущенный срок по КАС без причины блокирует документ', /не сформирован/.test(result.srokKasBlocked ?? ''), !result.srokKasPresent],
   ['с причиной появляется ходатайство о восстановлении срока по КАС', /восстановить/.test(result.srokKasDoc ?? ''), !result.srokKasPresent],
+  ['пропущенный срок кассации без причины блокирует документ', /не сформирован/.test(result.srokKassBlocked ?? ''), !result.srokKassPresent],
+  ['с причиной появляется ходатайство о восстановлении срока кассации', /восстановить/.test(result.srokKassDoc ?? ''), !result.srokKassPresent],
   ['без отметки о неизвещении основание срока — день постановления/действия', /вынесено \(действие совершено\)/.test(result.doc ?? ''), !result.neIzvPresent],
   ['отметка «не извещали» меняет основание срока на день, когда узнал', /стало известно/.test(result.neIzvDoc ?? ''), !result.neIzvPresent],
   ['узел 8: выбор «уменьшить» даёт требование с расчётом одной четверти', /ПРОШУ:\s*1\.\s*Уменьшить размер исполнительского сбора/.test(result.umenshOnlyDoc ?? '') && /43\s*800,38/.test(result.umenshOnlyDoc ?? ''), !result.umenshPresent],
