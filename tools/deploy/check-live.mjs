@@ -18,6 +18,7 @@ const paths = process.argv.length > 3
       '/osparivanie-postanovleniya-o-vzyskanii-sbora/',
       '/umenshenie-ili-osvobozhdenie-ot-sbora/',
       '/obzhalovanie-prikaza-v-kassacii/',
+      '/otmena-prikaza-v-arbitrazhnom-sude/',
       '/favicon.ico',
       '/favicon.svg',
       '/apple-touch-icon.png',
